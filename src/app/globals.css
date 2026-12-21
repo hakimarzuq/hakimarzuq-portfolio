@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #f6f6f4;
+  --bg-surface: #ffffff;
+  --border-hairline: rgba(10, 10, 11, 0.09);
+  --border-strong: rgba(10, 10, 11, 0.24);
+  --text-primary: #0a0a0b;
+  --text-secondary: #3a3a3f;
+  --text-muted: #636368;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-hairline: var(--border-hairline);
+  --color-hairline-strong: var(--border-strong);
+
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  color-scheme: light;
+  background-color: var(--bg-canvas);
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #0a0a0b;
+  color: #f6f6f4;
+}
+
+/* Studio porcelain lightroom depth falloff */
+.studio-lightroom-bg {
+  background:
+    radial-gradient(
+      ellipse 70% 60% at 88% 92%,
+      rgba(208, 208, 202, 0.44) 0%,
+      rgba(246, 246, 244, 0) 68%
+    ),
+    radial-gradient(
+      ellipse 62% 52% at 14% 12%,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(246, 246, 244, 0) 72%
+    ),
+    #f6f6f4;
+}
+
+/* Subtle architectural grid for 3D wireframe viewport */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Keep inner scroll containers (e.g. case study overlay) crisp & minimal */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 11, 0.16);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 10, 11, 0.34);
 }
