@@ -21,7 +21,7 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="manifesto-heading"
-      className="relative border-t border-hairline bg-canvas py-28 sm:py-40"
+      className="relative border-t border-hairline bg-canvas py-28 [content-visibility:auto] [contain-intrinsic-size:1px_880px] sm:py-40"
     >
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10">
         {/* Centered Personal Introduction (CV-Grounded, Minimalist Manrope) */}

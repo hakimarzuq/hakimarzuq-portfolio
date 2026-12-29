@@ -49,7 +49,7 @@ export function ProjectsSection({
     <section
       id="projects"
       aria-label="Exhibition catalogue"
-      className="relative border-t border-hairline bg-canvas py-28 sm:py-36"
+      className="relative border-t border-hairline bg-canvas py-28 [content-visibility:auto] [contain-intrinsic-size:1px_960px] sm:py-36"
     >
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10">
         {/* Quiet top bar — minimal filter on right, catalogue count on left */}
@@ -102,7 +102,7 @@ export function ProjectsSection({
                 <button
                   type="button"
                   onClick={() => openFromCatalogue(previewProject)}
-                  className="group relative block aspect-video w-full overflow-hidden bg-[#0a0a0c] text-left"
+                  className="group relative block aspect-video w-full overflow-hidden border border-hairline bg-[#0a0a0c] text-left"
                   aria-label={`Open ${previewProject.title}`}
                 >
                   <AnimatePresence mode="wait">

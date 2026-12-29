@@ -241,11 +241,11 @@ export function PortfolioShell() {
           onExpandComplete={handleExpandComplete}
           onCollapseComplete={finishCloseCleanly}
         />
+        <AboutSection />
         <ProjectsSection
           projects={PROJECTS}
           onSelectProject={handleOpenProject}
         />
-        <AboutSection />
       </main>
 
       <ContactFooter />

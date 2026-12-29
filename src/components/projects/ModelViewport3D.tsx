@@ -108,7 +108,7 @@ export function ModelViewport3D({
       alpha: false,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -293,6 +293,12 @@ export function ModelViewport3D({
     resizeObserver.observe(container);
 
     let isInView = true;
+    let isTabVisible = document.visibilityState !== "hidden";
+    const handleVisibility = () => {
+      isTabVisible = document.visibilityState !== "hidden";
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     const visibilityObserver =
       typeof IntersectionObserver !== "undefined"
         ? new IntersectionObserver(
@@ -308,7 +314,7 @@ export function ModelViewport3D({
     const animate = () => {
       if (disposed) return;
       rafId = requestAnimationFrame(animate);
-      if (!isInView) return;
+      if (!isInView || !isTabVisible) return;
       controls.update();
       renderer.render(scene, camera);
     };
@@ -317,6 +323,7 @@ export function ModelViewport3D({
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", handleVisibility);
       visibilityObserver?.disconnect();
       resizeObserver.disconnect();
       controls.dispose();

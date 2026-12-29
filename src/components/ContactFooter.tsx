@@ -10,7 +10,7 @@ export function ContactFooter() {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden border-t border-hairline bg-canvas pt-24 sm:pt-32"
+      className="relative overflow-hidden border-t border-hairline bg-canvas pt-24 [content-visibility:auto] [contain-intrinsic-size:1px_520px] sm:pt-32"
     >
       <div className="mx-auto max-w-[1400px] px-6 sm:px-10">
         {/* Quiet 3-Column Print Colophon */}
