@@ -28,7 +28,7 @@ export function ProjectVisual({
             src={project.thumbnail}
             alt={`${project.title} preview`}
             loading={priority ? "eager" : "lazy"}
-            decoding="async"
+            decoding={priority ? "sync" : "async"}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
         ) : (

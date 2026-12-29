@@ -194,15 +194,15 @@ export function ProjectCaseStudyView({
       {/* Exact 64px (h-16) spacer matching the single persistent Navbar across all pages */}
       <div className="h-16 shrink-0" aria-hidden="true" />
 
-      {/* Full-Bleed 100vw Hero Banner — exact 0px WebGL handoff (pure edge-to-edge object-cover for 21:9 covers; studio wings for 16:9 posters) */}
+      {/* Full-Bleed 100vw Hero Banner — exact 0px WebGL handoff (smooth 150ms fade-in on open, instant release on reverse) */}
       <div
         style={{
           height: "min(clamp(380px, 76vh, 820px), calc(100vw * 9 / 16))",
           backgroundColor: getHeroWingHex(project),
         }}
-        className={`relative flex w-full items-center justify-center overflow-hidden ${
-          showDomHeroBanner ? "opacity-100" : "opacity-0"
-        }`}
+        className={`relative z-10 flex w-full items-center justify-center overflow-hidden ${
+          isCollapsing ? "transition-none" : "transition-opacity duration-150 ease-out"
+        } ${showDomHeroBanner ? "opacity-100" : "opacity-0"}`}
       >
         {project.thumbnail ? (
           <div className="relative h-full w-full overflow-hidden">
@@ -279,8 +279,9 @@ export function ProjectCaseStudyView({
     );
   }
 
-  // Hero 3D shared-element overlay: NO transition-colors on wrapper so bg-canvas and
-  // DOM Hero release on the EXACT same frame at t = 200ms (zero white flashing light)
+  // Hero 3D shared-element overlay:
+  // - Opening: smooth 180ms bg-canvas backdrop fade-in eliminates abrupt luminance snap.
+  // - Closing: instant transition-none release at t = 200ms prevents white flashing light.
   if (isHeroShared) {
     return (
       <div
@@ -289,11 +290,19 @@ export function ProjectCaseStudyView({
         aria-label={`${project.title} case study`}
         className={`fixed inset-0 z-[55] text-ink ${
           showSolidCanvasBg
-            ? "bg-canvas overflow-y-auto pointer-events-auto"
-            : "bg-transparent overflow-hidden pointer-events-none"
+            ? "overflow-y-auto pointer-events-auto"
+            : "overflow-hidden pointer-events-none"
         }`}
       >
-        {pageBody}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-0 bg-canvas ${
+            isCollapsing
+              ? "transition-none"
+              : "transition-opacity duration-200 ease-out"
+          } ${showSolidCanvasBg ? "opacity-100" : "opacity-0"}`}
+        />
+        <div className="relative z-10">{pageBody}</div>
       </div>
     );
   }
