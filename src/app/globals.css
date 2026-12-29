@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Bind Tailwind `dark:` variant cleanly to `html.dark` toggle */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --bg-canvas: #f6f6f4;
   --bg-surface: #ffffff;
@@ -8,6 +11,18 @@
   --text-primary: #0a0a0b;
   --text-secondary: #3a3a3f;
   --text-muted: #636368;
+}
+
+/* Obsidian Studio Darkroom — architectural graphite-obsidian (never pitch black) */
+html.dark {
+  --bg-canvas: #0e0e11;
+  --bg-surface: #16161b;
+  --border-hairline: rgba(244, 244, 241, 0.11);
+  --border-strong: rgba(244, 244, 241, 0.28);
+  --text-primary: #f4f4f1;
+  --text-secondary: #b4b4bc;
+  --text-muted: #82828c;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -47,8 +62,8 @@ body {
 }
 
 ::selection {
-  background-color: #0a0a0b;
-  color: #f6f6f4;
+  background-color: var(--text-primary);
+  color: var(--bg-canvas);
 }
 
 /* Studio porcelain lightroom depth falloff */
@@ -65,6 +80,23 @@ body {
       rgba(246, 246, 244, 0) 72%
     ),
     #f6f6f4;
+}
+
+/* Studio obsidian darkroom cyclorama — soft gallery spotlight behind 3D Hero Ribbon
+   so dark project covers (Niskala, AetherBlade, 3D Portfolio) stand out crisply */
+html.dark .studio-lightroom-bg {
+  background:
+    radial-gradient(
+      ellipse 76% 56% at 50% 48%,
+      rgba(62, 65, 78, 0.42) 0%,
+      rgba(14, 14, 17, 0) 70%
+    ),
+    radial-gradient(
+      ellipse 62% 50% at 16% 12%,
+      rgba(255, 255, 255, 0.045) 0%,
+      rgba(14, 14, 17, 0) 68%
+    ),
+    #0e0e11;
 }
 
 /* Subtle architectural grid for 3D wireframe viewport */
@@ -91,4 +123,44 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(10, 10, 11, 0.34);
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(244, 244, 241, 0.2);
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 244, 241, 0.38);
+}
+
+/* Tactile micro architectural film-grain — sits behind WebGL Canvas (zero framebuffer readback!) */
+.studio-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.022;
+}
+
+html.dark .studio-film-grain {
+  opacity: 0.032;
+}
+
+@keyframes heroScrollCue {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.85;
+  }
+  72% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.animate-hero-scroll-cue {
+  animation: heroScrollCue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }

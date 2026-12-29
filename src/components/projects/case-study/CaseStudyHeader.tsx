@@ -111,7 +111,7 @@ export function CaseStudyHeader({
               href={project.links.liveDemo}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 bg-ink px-6 text-[12px] font-medium tracking-[0.01em] text-white transition-opacity duration-300 hover:opacity-80"
+              className="inline-flex h-11 items-center gap-2 bg-ink px-6 text-[12px] font-medium tracking-[0.01em] text-canvas transition-opacity duration-300 hover:opacity-80"
             >
               <span>Live Site</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -123,7 +123,7 @@ export function CaseStudyHeader({
               href={project.links.playableBuild}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 border border-ink px-6 text-[12px] font-medium tracking-[0.01em] text-ink transition-colors duration-300 hover:bg-ink hover:text-white"
+              className="inline-flex h-11 items-center gap-2 border border-ink px-6 text-[12px] font-medium tracking-[0.01em] text-ink transition-colors duration-300 hover:bg-ink hover:text-canvas"
             >
               <span>Playable Build</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

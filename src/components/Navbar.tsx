@@ -3,13 +3,15 @@
 import { useEffect, useState, type RefObject } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "@/context/ThemeProvider";
 import { PROFILE } from "@/data/profile";
 import { EASE_OUT_EXPO } from "@/lib/motion";
 import { formatIndex } from "@/lib/site";
 
 const NAV_LINKS = [
-  { id: "projects", label: "Catalogue", href: "#projects" },
   { id: "about", label: "Profile", href: "#about" },
+  { id: "projects", label: "Catalogue", href: "#projects" },
   { id: "contact", label: "Contact", href: "#contact" },
 ] as const;
 
@@ -49,6 +51,20 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+  const { toggleTheme } = useTheme();
+
+  const renderThemeToggle = () => (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label="Toggle color theme"
+      title="Toggle light / dark mode"
+      className="inline-flex h-6 w-6 cursor-pointer items-center justify-center text-ink opacity-55 transition-opacity duration-300 hover:opacity-100"
+    >
+      <Moon className="block h-3.5 w-3.5 dark:hidden" strokeWidth={1.75} />
+      <Sun className="hidden h-3.5 w-3.5 dark:block" strokeWidth={1.75} />
+    </button>
+  );
 
   const isCaseStudy = Boolean(caseStudyBar);
   const showSolidBar = Boolean(caseStudyBar?.solidBackdrop);
@@ -96,20 +112,19 @@ export function Navbar({
   }, [isCaseStudy]);
 
   const wordmarkClass =
-    "font-display text-[17px] leading-none font-bold tracking-[-0.035em] text-ink antialiased transition-opacity duration-300 hover:opacity-55";
+    "font-display text-[14px] leading-none font-bold tracking-[-0.02em] text-ink antialiased transition-opacity duration-300 hover:opacity-55";
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-[65] h-16 transition-colors duration-200 ${
-        showSolidBar ? "bg-canvas/92 backdrop-blur-md" : "bg-transparent"
-      } ${wordmarkVisible ? "pointer-events-auto" : "pointer-events-none"}`}
+      style={{ paddingRight: "var(--scrollbar-comp, 0px)" }}
+      className={`fixed inset-x-0 top-0 z-[65] h-16 transition-colors duration-200 ${showSolidBar ? "bg-canvas/92 backdrop-blur-sm" : "bg-transparent"
+        } ${wordmarkVisible ? "pointer-events-auto" : "pointer-events-none"}`}
     >
       {/* Absolute hairline so h-16 (64px) inner geometry never shifts by 1px */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-hairline transition-opacity duration-200 ${
-          showSolidBar ? "opacity-100" : "opacity-0"
-        }`}
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-px bg-hairline transition-opacity duration-200 ${showSolidBar ? "opacity-100" : "opacity-0"
+          }`}
       />
 
       <div className="flex h-16 items-center justify-between px-6 sm:px-10">
@@ -175,6 +190,7 @@ export function Navbar({
                   ESC
                 </button>
               )}
+              {renderThemeToggle()}
             </motion.div>
           ) : (
             <motion.div
@@ -204,11 +220,10 @@ export function Navbar({
                           href={item.href}
                           onClick={() => setActiveSection(item.id)}
                           aria-current={isActive ? "location" : undefined}
-                          className={`text-[12px] tracking-[0.01em] transition-all duration-300 ${
-                            isActive
+                          className={`text-[12px] tracking-[0.01em] transition-all duration-300 ${isActive
                               ? "font-medium text-ink opacity-100"
                               : "font-normal text-ink opacity-50 hover:opacity-100"
-                          }`}
+                            }`}
                         >
                           {item.label}
                         </a>
@@ -238,21 +253,33 @@ export function Navbar({
                     COMING SOON · /STUDIO
                   </span>
                 </span>
+
+                <span
+                  className="h-3 w-px bg-hairline-strong"
+                  aria-hidden="true"
+                />
+
+                {renderThemeToggle()}
               </motion.nav>
 
-              {/* Minimal mobile toggle */}
-              <motion.button
-                type="button"
+              {/* Minimal mobile controls (theme toggle + menu trigger) */}
+              <motion.div
                 initial={false}
                 animate={{ opacity: linksVisible ? 1 : 0 }}
                 transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
-                onClick={() => setMobileOpen((prev) => !prev)}
-                aria-expanded={mobileOpen}
-                aria-label={mobileOpen ? "Close menu" : "Open menu"}
-                className="font-mono text-[10px] tracking-[0.14em] text-ink md:hidden"
+                className="flex items-center gap-3 md:hidden"
               >
-                {mobileOpen ? "CLOSE" : "INDEX"}
-              </motion.button>
+                {renderThemeToggle()}
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen((prev) => !prev)}
+                  aria-expanded={mobileOpen}
+                  aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                  className="font-mono text-[10px] tracking-[0.14em] text-ink"
+                >
+                  {mobileOpen ? "CLOSE" : "INDEX"}
+                </button>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
