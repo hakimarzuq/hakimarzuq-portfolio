@@ -1,38 +1,44 @@
 "use client";
 
-import {
-  type RefObject,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import {
   clamp01,
   easeGentleOut,
   easeLiquidArc,
+  easeOutCubic,
   smootherstep,
 } from "@/lib/motion";
 import { acquireBodyScrollLock } from "@/lib/scrollLock";
 import {
-  createDefaultIntroMetrics,
-  FLIGHT_TOTAL_DUR,
-  LEGAL_WORDS,
-  LETTER_FLIGHT_MS,
-  LETTERS,
-  measureIntroMetrics,
-  STAGGER_MS,
-  T_APPEAR_END,
+  BRAND_LETTERS,
+  dampedSpring,
+  DOT_LAUNCH_ANCHORS,
+  easeOutBack,
+  getOrbitAngle,
+  getPrimaryBaseAngle,
+  LEGAL_TOKENS,
+  measureKineticIntroLayout,
+  ORBIT_DOT_COUNT,
+  T_APPEAR_LETTER_DUR,
+  T_APPEAR_STAGGER,
   T_CROSSFADE_MS,
+  T_DOT_LAUNCH_DELAY,
+  T_DOT_LAUNCH_DUR,
+  T_FLIGHT_DUR,
   T_FLIGHT_END,
   T_FLIGHT_START,
-  T_MORPH_DUR,
-  T_MORPH_END,
-  T_MORPH_START,
+  T_LETTER_BOUNCE_DUR,
+  T_POP_LETTER_DUR,
+  T_POP_STAGGER,
+  T_POP_START,
+  T_SWOOP_DUR,
+  T_SWOOP_STAGGER,
+  T_SWOOP_START,
   T_TOTAL_END,
   T_WAVE_DUR,
   T_WAVE_START,
-  type MeasuredMetrics,
+  VISIBLE_LEGAL_COUNT,
+  type KineticIntroLayout,
 } from "./liquidIntroMetrics";
 
 export type IntroStage = "playing" | "docked" | "revealing" | "done";
@@ -42,34 +48,28 @@ interface LiquidIntroProps {
   onStageChange: (stage: IntroStage) => void;
 }
 
+const ORBIT_INDICES = Array.from({ length: ORBIT_DOT_COUNT }, (_, idx) => idx);
+
 /**
- * Pure Solid-Black SVG Gooey Liquid Intro (v6.2):
- * 1. Zero-Pop Continuous Interpolation with gentle 12 / -4.2 matrix threshold.
- * 2. Organic Suction Morph (0.88s): "Adli" & "Sabekti" pull deep behind center.
- * 3. Per-Letter Cohesive Arc Flight: 10 letters depart along a shared curved spine
- *    with synchronized baseline leveling, clearing gooey filter by t = 0.62.
- * 4. One-Breath Overlap: corner wave & Hero 3D begin at 82% of flight + 150ms crossfade.
+ * Bold Swiss Kinetic Dot-Orbit Intro (v9.1 — "Search" Reference Polish):
+ * - Pure GPU-composited `translate3d` + `scale` + `rotate` + `opacity` (zero WebGL / SVG overhead).
+ * - 10 chunky sculptural solid-black dots (~2.5x spacing, zero disappearing dots, zero gray fades).
+ * - Spiral overshoot launch -> living dynamic orbit -> rapid tangential domino peel ->
+ *   signature elastic trampoline wave (vertical bounce + subtle tilt) into bold "hakimarzuq" ->
+ *   sub-pixel exact glide into `#navbar-logo` overlapping the pre-warmed 60 FPS Hero 3D Carousel.
  */
-export function LiquidIntro({
-  wordmarkRef,
-  onStageChange,
-}: LiquidIntroProps) {
+export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
   const [done, setDone] = useState(false);
   const [revealing, setRevealing] = useState(false);
 
-  const rawId = useId();
-  const filterId = `liquid-goo-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
-
   const stageRef = useRef<IntroStage>("playing");
   const releaseScrollLockRef = useRef<(() => void) | null>(null);
-  const blurRef = useRef<SVGFEGaussianBlurElement | null>(null);
-  const matrixRef = useRef<SVGFEColorMatrixElement | null>(null);
-  const inkLayerRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
-  const waveCrestRef = useRef<HTMLDivElement | null>(null);
-  const brandRowRef = useRef<HTMLDivElement | null>(null);
-  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const brandGroupRef = useRef<HTMLDivElement | null>(null);
+
+  const legalSpanRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const brandSpanRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const dotRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -110,292 +110,319 @@ export function LiquidIntro({
 
     releaseScrollLockRef.current = acquireBodyScrollLock();
 
-    // Attach/detach SVG filter ONLY while p === 0 (exact identity -> Zero Pop)
-    let lastGooKey = "";
-    let filterAttached = false;
-    const setFilterAttached = (active: boolean) => {
-      if (active === filterAttached || !inkLayerRef.current) return;
-      filterAttached = active;
-      inkLayerRef.current.style.filter = active ? `url(#${filterId})` : "none";
-    };
+    let layout: KineticIntroLayout = measureKineticIntroLayout(
+      wordmarkRef.current,
+      legalSpanRefs.current,
+      brandGroupRef.current,
+      brandSpanRefs.current
+    );
 
-    const setGoo = (p: number, stdDev: number, allowFilter: boolean) => {
-      const clampedP = clamp01(p);
-      const clampedBlur = Math.max(0, stdDev);
-      const alphaScale = 1 + clampedP * 11;
-      const alphaOffset = clampedP * -4.2;
-
-      const blurStr = clampedBlur < 0.001 ? "0" : clampedBlur.toFixed(2);
-      const scaleStr = clampedP < 0.001 ? "1" : alphaScale.toFixed(2);
-      const offsetStr = clampedP < 0.001 ? "0" : alphaOffset.toFixed(2);
-      const nextKey = `${blurStr}|${scaleStr}|${offsetStr}`;
-
-      if (nextKey !== lastGooKey) {
-        lastGooKey = nextKey;
-        if (blurRef.current) {
-          blurRef.current.setAttribute("stdDeviation", blurStr);
-        }
-        if (matrixRef.current) {
-          matrixRef.current.setAttribute(
-            "values",
-            `1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${scaleStr} ${offsetStr}`
-          );
-        }
+    const syncDotDimensions = (sizePx: number) => {
+      const sizeStr = `${sizePx.toFixed(2)}px`;
+      for (let k = 0; k < ORBIT_DOT_COUNT; k++) {
+        const dotEl = dotRefs.current[k];
+        if (!dotEl) continue;
+        dotEl.style.width = sizeStr;
+        dotEl.style.height = sizeStr;
       }
-
-      setFilterAttached(allowFilter);
     };
 
-    let metrics: MeasuredMetrics = createDefaultIntroMetrics();
-
-    const measureAll = () => {
-      metrics = measureIntroMetrics({
-        wordEls: wordRefs.current,
-        letterEls: letterRefs.current,
-        brandRowEl: brandRowRef.current,
-        navEl: wordmarkRef.current,
-      });
+    const remeasure = () => {
+      layout = measureKineticIntroLayout(
+        wordmarkRef.current,
+        legalSpanRefs.current,
+        brandGroupRef.current,
+        brandSpanRefs.current
+      );
+      syncDotDimensions(layout.dotSize);
     };
 
-    const handleResize = () => {
-      measureAll();
-    };
-    window.addEventListener("resize", handleResize, { passive: true });
+    window.addEventListener("resize", remeasure, { passive: true });
 
     const fontGate =
       typeof document !== "undefined" && document.fonts?.ready
         ? Promise.race([
             document.fonts.ready,
-            new Promise<void>((resolve) => setTimeout(resolve, 500)),
+            new Promise<void>((resolve) => setTimeout(resolve, 450)),
           ])
         : Promise.resolve();
 
     fontGate.then(() => {
       if (cancelled) return;
-      measureAll();
-      setGoo(0, 0, false);
+      remeasure();
 
-      let startTime = 0;
+      let prevNow = 0;
+      let elapsed = 0;
 
       const tick = (now: number) => {
         if (cancelled) return;
-        if (startTime === 0) startTime = now;
-        const elapsed = now - startTime;
+        if (prevNow === 0) {
+          prevNow = now;
+        } else {
+          // Delta-clamped clock (max 34ms/step) guarantees silky continuous motion
+          // with zero sudden jumps even if the OS or screen recorder hiccups for 1 frame
+          const dt = Math.min(34, Math.max(0, now - prevNow));
+          elapsed += dt;
+          prevNow = now;
+        }
 
         const {
-          vw,
-          vh,
-          legalFontPx,
-          brandFontPx,
-          navFontPx,
+          cx,
+          cy,
+          orbitRadius,
+          dotSize,
+          legalPoints,
+          brandPoints,
+          brandCenterX,
+          brandCenterY,
           navCenterX,
           navCenterY,
-          wordDxToCenter,
-          letterStartX,
-          letterStartY,
-          letterTargetX,
-          letterTargetY,
-        } = metrics;
+          navScale,
+        } = layout;
 
-        const navScale = navFontPx / Math.max(1, brandFontPx);
-        const legalToBrandScale = brandFontPx / Math.max(1, legalFontPx);
-        const brandToLegalScale = legalFontPx / Math.max(1, brandFontPx);
+        const dotHalf = dotSize * 0.5;
+        const ringAngle = getOrbitAngle(elapsed);
+        const orbitBreath =
+          1 + 0.024 * Math.sin(Math.max(0, elapsed - T_POP_START) * 0.0026);
 
-        // 1. CONTINUOUS ZERO-POP GOOEY FILTER PARAMETERS (p & stdDeviation)
-        let gooP = 0;
-        let gooStdDev = 0;
+        // =====================================================================
+        // ACT I & IIa: "Adli Hakimarzuq Sabekti" (emerge -> crisp solid pop)
+        // =====================================================================
+        for (let i = 0; i < VISIBLE_LEGAL_COUNT; i++) {
+          const span = legalSpanRefs.current[i];
+          if (!span) continue;
 
-        if (elapsed >= T_MORPH_START && elapsed <= T_MORPH_END) {
-          const u = clamp01((elapsed - T_MORPH_START) / T_MORPH_DUR);
-          const bell = Math.pow(Math.sin(Math.PI * u), 1.15);
-          const peakMorphBlur = Math.min(5.8, Math.max(4.4, vw * 0.0042));
-          gooP = 0.85 * bell;
-          gooStdDev = peakMorphBlur * bell;
-        } else if (elapsed >= T_FLIGHT_START && elapsed <= T_FLIGHT_END) {
-          const flightT = clamp01((elapsed - T_FLIGHT_START) / FLIGHT_TOTAL_DUR);
-          const peakFlightBlur = Math.min(5.6, Math.max(4.4, vw * 0.0045));
+          const popStart = T_POP_START + i * T_POP_STAGGER;
 
-          if (flightT < 0.15) {
-            const ramp = smootherstep(0, 0.15, flightT);
-            gooP = 0.88 * ramp;
-            gooStdDev = peakFlightBlur * ramp;
-          } else if (flightT < 0.4) {
-            const holdFrac = (flightT - 0.15) / 0.25;
-            gooP = 0.88 - 0.08 * holdFrac;
-            gooStdDev = peakFlightBlur * (1 - 0.18 * holdFrac);
-          } else if (flightT < 0.62) {
-            const clearT = smootherstep(0.4, 0.62, flightT);
-            gooP = 0.8 * (1 - clearT);
-            gooStdDev = peakFlightBlur * 0.82 * (1 - clearT);
-          }
-        }
-
-        const inMorphWindow =
-          elapsed >= T_MORPH_START - 50 && elapsed <= T_MORPH_END + 40;
-        const inFlightGooWindow =
-          elapsed >= T_FLIGHT_START - 50 &&
-          elapsed <= T_FLIGHT_START + FLIGHT_TOTAL_DUR * 0.65;
-
-        setGoo(gooP, gooStdDev, inMorphWindow || inFlightGooWindow);
-
-        // 2. ACT I & II: "Adli Hakimarzuq Sabekti" SUCTION MORPH -> CENTER
-        const morphU = clamp01((elapsed - T_MORPH_START) / T_MORPH_DUR);
-        const suction = easeLiquidArc(morphU);
-        const morphWaveEnv = Math.sin(Math.PI * morphU);
-
-        LEGAL_WORDS.forEach((_, idx) => {
-          const el = wordRefs.current[idx];
-          if (!el) return;
-
-          if (elapsed > T_MORPH_END + 20) {
-            el.style.opacity = "0";
-            return;
-          }
-
-          const wordAppearStart = idx * 120;
-          const wordAppearDur = T_APPEAR_END - (LEGAL_WORDS.length - 1) * 120;
-          const wordAppearT = clamp01(
-            (elapsed - wordAppearStart) / wordAppearDur
-          );
-          const appear = easeGentleOut(wordAppearT);
-          const riseY = (1 - appear) * 14;
-
-          if (elapsed < T_MORPH_START) {
-            el.style.opacity = appear.toFixed(4);
-            el.style.transform = `translate3d(0px, ${riseY.toFixed(2)}px, 0) scale(1)`;
-            return;
-          }
-
-          const isSide = idx !== 1;
-          const dx = (wordDxToCenter[idx] ?? 0) * (isSide ? 1.06 : 1) * suction;
-          const waveY =
-            idx === 0 ? -3.0 * morphWaveEnv : idx === 2 ? 3.0 * morphWaveEnv : 0;
-          const scale = isSide
-            ? 1 - 0.52 * suction
-            : 1 + (legalToBrandScale - 1) * suction;
-
-          const fadeOut = isSide
-            ? 1 - smootherstep(0.7, 0.96, morphU)
-            : 1 - smootherstep(0.54, 0.8, morphU);
-
-          el.style.opacity = (appear * fadeOut).toFixed(4);
-          el.style.transform = `translate3d(${dx.toFixed(2)}px, ${waveY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-        });
-
-        // 3. ACT II-END, III & IV: 10-LETTER "hakimarzuq" COHESIVE LIQUID ARC
-        const brandRowEl = brandRowRef.current;
-        if (brandRowEl) {
-          if (elapsed < T_MORPH_START) {
-            brandRowEl.style.opacity = "0";
-            brandRowEl.style.transform = "scale(1)";
-          } else if (elapsed < T_FLIGHT_START) {
-            const brandIn = smootherstep(0.26, 0.56, morphU);
-            const scaleIn =
-              brandToLegalScale + (1 - brandToLegalScale) * suction;
-            brandRowEl.style.opacity = brandIn.toFixed(4);
-            brandRowEl.style.transform = `scale(${scaleIn.toFixed(4)})`;
+          if (elapsed < popStart) {
+            const appearT = clamp01(
+              (elapsed - i * T_APPEAR_STAGGER) / T_APPEAR_LETTER_DUR
+            );
+            const e = easeGentleOut(appearT);
+            const y = (1 - e) * 16;
+            const scale = 0.94 + 0.06 * e;
+            span.style.opacity = e.toFixed(4);
+            span.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           } else {
-            brandRowEl.style.opacity = "1";
-            brandRowEl.style.transform = "scale(1)";
+            // 100% solid black pop-collapse (ZERO gray fade!)
+            const popT = clamp01((elapsed - popStart) / T_POP_LETTER_DUR);
+            if (popT >= 0.96) {
+              span.style.opacity = "0";
+              span.style.transform = "translate3d(0, 0, 0) scale(0)";
+            } else if (popT < 0.3) {
+              const pulse = easeOutCubic(popT / 0.3);
+              const scale = 1 + 0.15 * pulse;
+              span.style.opacity = "1";
+              span.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(4)})`;
+            } else {
+              const shrink = clamp01((popT - 0.3) / 0.66);
+              const eased = shrink * shrink;
+              const scale = Math.max(0.02, 1.15 * (1 - eased));
+              span.style.opacity = "1";
+              span.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(4)})`;
+            }
           }
         }
 
-        const sharedFlightRaw = clamp01(
-          (elapsed - T_FLIGHT_START) / FLIGHT_TOTAL_DUR
-        );
-        const sharedFlightEase = easeLiquidArc(sharedFlightRaw);
-        const sharedInv = 1 - sharedFlightEase;
+        // =====================================================================
+        // ACT II & III: 10 Chunky Solid-Black Dots (Zero Fading / Zero Extras)
+        // =====================================================================
+        for (let k = 0; k < ORBIT_DOT_COUNT; k++) {
+          const dotEl = dotRefs.current[k];
+          if (!dotEl) continue;
 
-        const spineX = vw * 0.5 + (navCenterX - vw * 0.5) * 0.38;
-        const spineY = vh * 0.5 + (navCenterY - vh * 0.5) * 0.9;
+          const anchorVisIdx = DOT_LAUNCH_ANCHORS[k];
+          const popStart = T_POP_START + anchorVisIdx * T_POP_STAGGER;
+          const dotBirth = popStart + T_DOT_LAUNCH_DELAY;
 
-        LETTERS.forEach((_, idx) => {
-          const el = letterRefs.current[idx];
-          if (!el) return;
+          if (elapsed < dotBirth) {
+            dotEl.style.opacity = "0";
+            continue;
+          }
 
+          const startPt = legalPoints[anchorVisIdx] ?? { x: cx, y: cy };
+          const baseAngle = getPrimaryBaseAngle(k);
+          const theta = baseAngle + ringAngle;
+          const swoopStart = T_SWOOP_START + k * T_SWOOP_STAGGER;
+
+          let x = startPt.x;
+          let y = startPt.y;
+          let scale = 1;
+          let visible = true;
+
+          if (elapsed < swoopStart) {
+            const launchT = clamp01((elapsed - dotBirth) / T_DOT_LAUNCH_DUR);
+            const birthT = clamp01((elapsed - dotBirth) / 185);
+            scale = 0.22 + 0.78 * easeOutBack(birthT, 1.5);
+
+            // Sweeping spiral overshoot during launch -> settles smoothly into living orbit
+            const overshootBoost =
+              launchT < 1
+                ? Math.sin(launchT * Math.PI) *
+                  (1 - launchT * 0.35) *
+                  (orbitRadius * 0.22)
+                : 0;
+            const targetR = orbitRadius * orbitBreath + overshootBoost;
+            const ringX = cx + Math.cos(theta) * targetR;
+            const ringY = cy + Math.sin(theta) * targetR;
+
+            if (launchT < 1) {
+              const launchEased = easeOutCubic(launchT);
+              const inv = 1 - launchEased;
+              const cpX =
+                (startPt.x + ringX) * 0.5 +
+                Math.cos(theta) * (orbitRadius * 0.34);
+              const cpY =
+                (startPt.y + ringY) * 0.5 +
+                Math.sin(theta) * (orbitRadius * 0.34);
+              x =
+                inv * inv * startPt.x +
+                2 * inv * launchEased * cpX +
+                launchEased * launchEased * ringX;
+              y =
+                inv * inv * startPt.y +
+                2 * inv * launchEased * cpY +
+                launchEased * launchEased * ringY;
+            } else {
+              x = ringX;
+              y = ringY;
+            }
+          } else {
+            // Flowing tangential domino slingshot into centered "hakimarzuq"
+            const swoopT = clamp01((elapsed - swoopStart) / T_SWOOP_DUR);
+            if (swoopT >= 1) {
+              visible = false;
+            } else {
+              const detachAngle = baseAngle + getOrbitAngle(swoopStart);
+              const detachBreath =
+                1 +
+                0.024 *
+                  Math.sin(Math.max(0, swoopStart - T_POP_START) * 0.0026);
+              const detachR = orbitRadius * detachBreath;
+
+              const p0x = cx + Math.cos(detachAngle) * detachR;
+              const p0y = cy + Math.sin(detachAngle) * detachR;
+              // Clockwise unit tangent at detachAngle for C1 seamless departure
+              const tx = -Math.sin(detachAngle);
+              const ty = Math.cos(detachAngle);
+
+              const targetPt = brandPoints[k] ?? { x: cx, y: cy };
+              const rawCpX = p0x + tx * (detachR * 0.62);
+              const rawCpY = p0y + ty * (detachR * 0.62);
+              const midX = (p0x + targetPt.x) * 0.5;
+              const midY = (p0y + targetPt.y) * 0.5;
+              const p1x = rawCpX * 0.7 + midX * 0.3;
+              const p1y = rawCpY * 0.7 + midY * 0.3;
+
+              const u = easeLiquidArc(swoopT);
+              const inv = 1 - u;
+              x = inv * inv * p0x + 2 * inv * u * p1x + u * u * targetPt.x;
+              y = inv * inv * p0y + 2 * inv * u * p1y + u * u * targetPt.y;
+
+              // Crisp solid-black snap-shrink during final 16% (ZERO ghostly gray fade)
+              scale =
+                swoopT < 0.84
+                  ? 1
+                  : Math.max(0, 1 - (swoopT - 0.84) / 0.16);
+            }
+          }
+
+          if (!visible || scale <= 0.01) {
+            dotEl.style.opacity = "0";
+          } else {
+            dotEl.style.opacity = "1";
+            dotEl.style.transform = `translate3d(${(x - dotHalf).toFixed(2)}px, ${(y - dotHalf).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+          }
+        }
+
+        // =====================================================================
+        // ACT III: "hakimarzuq" — 100% Solid Black + Juicy "Search" Trampoline Wave
+        // =====================================================================
+        for (let k = 0; k < BRAND_LETTERS.length; k++) {
+          const span = brandSpanRefs.current[k];
+          if (!span) continue;
+
+          const swoopStart = T_SWOOP_START + k * T_SWOOP_STAGGER;
+          const letterBirth = swoopStart + T_SWOOP_DUR * 0.84;
+
+          if (elapsed < letterBirth) {
+            span.style.opacity = "0";
+            span.style.transform =
+              "translate3d(0, 26px, 0) scale(0.22) rotate(-6deg)";
+          } else {
+            const bounceT = clamp01(
+              (elapsed - letterBirth) / T_LETTER_BOUNCE_DUR
+            );
+            // Always 100% solid pitch black on arrival — zero semi-transparent gray!
+            span.style.opacity = "1";
+
+            if (bounceT >= 1) {
+              span.style.transform = "translate3d(0, 0, 0) scale(1) rotate(0deg)";
+            } else {
+              const spring = dampedSpring(bounceT, 11.2, 4.5);
+              const scale = 0.28 + 0.72 * spring;
+              const yOffset = (1 - spring) * 24;
+              const rotDeg = (1 - spring) * -5.5;
+              span.style.transform = `translate3d(0, ${yOffset.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${rotDeg.toFixed(2)}deg)`;
+            }
+          }
+        }
+
+        // =====================================================================
+        // ACT IV (Option A): Crisp Curved Glide of "hakimarzuq" -> #navbar-logo
+        // =====================================================================
+        if (brandGroupRef.current) {
           if (elapsed < T_FLIGHT_START) {
-            el.style.transform = "translate3d(0px, 0px, 0) scale(1)";
-            return;
-          }
-
-          const letterStart = T_FLIGHT_START + idx * STAGGER_MS;
-          const rawT = clamp01((elapsed - letterStart) / LETTER_FLIGHT_MS);
-          const easedT = easeLiquidArc(rawT);
-
-          const startX = letterStartX[idx] ?? vw * 0.5;
-          const startY = letterStartY[idx] ?? vh * 0.5;
-          const p2x = (letterTargetX[idx] ?? navCenterX) - startX;
-          const p2y = (letterTargetY[idx] ?? navCenterY) - startY;
-
-          const ownP1x = startX + p2x * 0.38;
-          const ownP1y = startY + p2y * 0.9;
-          const p1x = ownP1x * 0.32 + spineX * 0.68 - startX;
-          const p1y = ownP1y * 0.32 + spineY * 0.68 - startY;
-
-          const inv = 1 - easedT;
-          const tx = 2 * inv * easedT * p1x + easedT * easedT * p2x;
-          const indivTy = 2 * inv * easedT * p1y + easedT * easedT * p2y;
-
-          const syncedTy =
-            2 * sharedInv * sharedFlightEase * (p2y * 0.9) +
-            sharedFlightEase * sharedFlightEase * p2y;
-          const levelBlend = smootherstep(0.42, 0.7, sharedFlightRaw);
-          const ty = indivTy * (1 - levelBlend) + syncedTy * levelBlend;
-
-          const scale = 1 + (navScale - 1) * easedT;
-
-          const stretchEnv =
-            Math.sin(easedT * Math.PI) *
-            (1 - smootherstep(0.38, 0.62, sharedFlightRaw));
-          if (stretchEnv > 0.01) {
-            const vx = 2 * inv * p1x + 2 * easedT * (p2x - p1x);
-            const vy = 2 * inv * p1y + 2 * easedT * (p2y - p1y);
-            const angleRad = Math.atan2(vy, vx);
-            const stretch = 1 + 0.16 * stretchEnv;
-            const squash = 1 / Math.sqrt(stretch);
-            el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${angleRad.toFixed(4)}rad) scale(${(scale * stretch).toFixed(4)}, ${(scale * squash).toFixed(4)}) rotate(${(-angleRad).toFixed(4)}rad)`;
+            brandGroupRef.current.style.transform =
+              "translate3d(0, 0, 0) scale(1)";
+            brandGroupRef.current.style.opacity = "1";
           } else {
-            el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-          }
-        });
+            const u = clamp01((elapsed - T_FLIGHT_START) / T_FLIGHT_DUR);
+            const travel = easeLiquidArc(u);
+            const inv = 1 - travel;
 
-        // 4. EARLY 82% HERO REVEAL OVERLAP + 150ms EXACT LOGO CROSSFADE
+            const p1x = brandCenterX + (navCenterX - brandCenterX) * 0.36;
+            const p1y = brandCenterY + (navCenterY - brandCenterY) * 0.88;
+            const curX =
+              inv * inv * brandCenterX +
+              2 * inv * travel * p1x +
+              travel * travel * navCenterX;
+            const curY =
+              inv * inv * brandCenterY +
+              2 * inv * travel * p1y +
+              travel * travel * navCenterY;
+
+            const dx = curX - brandCenterX;
+            const dy = curY - brandCenterY;
+            const curScale = 1 + (navScale - 1) * travel;
+
+            brandGroupRef.current.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${curScale.toFixed(5)})`;
+
+            if (elapsed >= T_FLIGHT_END) {
+              const fadeOut =
+                1 - clamp01((elapsed - T_FLIGHT_END) / T_CROSSFADE_MS);
+              brandGroupRef.current.style.opacity = fadeOut.toFixed(4);
+            } else {
+              brandGroupRef.current.style.opacity = "1";
+            }
+          }
+        }
+
+        // =====================================================================
+        // ACT V: EARLY 53% HERO REVEAL OVERLAP (ZERO BLANK WHITE SCREEN GAP)
+        // =====================================================================
         if (elapsed >= T_WAVE_START && elapsed < T_FLIGHT_END) {
           emitStage("revealing");
         } else if (elapsed >= T_FLIGHT_END && elapsed < T_TOTAL_END) {
           emitStage("docked");
         }
 
-        if (inkLayerRef.current) {
-          if (elapsed < T_FLIGHT_END) {
-            inkLayerRef.current.style.opacity = "1";
-          } else {
-            const handoffFade =
-              1 - clamp01((elapsed - T_FLIGHT_END) / T_CROSSFADE_MS);
-            inkLayerRef.current.style.opacity = handoffFade.toFixed(4);
-          }
-        }
-
-        // Act V: 100% GPU-composited corner wave (pure transform + opacity)
         if (elapsed >= T_WAVE_START) {
           const waveT = clamp01((elapsed - T_WAVE_START) / T_WAVE_DUR);
-          const waveEased = smootherstep(0, 1, waveT);
-          const diag = Math.hypot(vw, vh);
 
           if (backdropRef.current) {
-            const veilOpacity = 1 - smootherstep(0.05, 0.85, waveT);
+            const veilOpacity = 1 - smootherstep(0.02, 0.85, waveT);
             backdropRef.current.style.opacity = veilOpacity.toFixed(4);
-          }
-
-          if (waveCrestRef.current) {
-            const waveEnv =
-              Math.sin(waveT * Math.PI) * (1 - smootherstep(0.75, 1, waveT));
-            const baseSize = 240;
-            const targetScale = (diag * 2.4) / baseSize;
-            const currentScale = 0.25 + waveEased * targetScale;
-
-            waveCrestRef.current.style.opacity = (waveEnv * 0.55).toFixed(4);
-            waveCrestRef.current.style.transform = `translate3d(${(navCenterX - baseSize * 0.5).toFixed(1)}px, ${(navCenterY - baseSize * 0.5).toFixed(1)}px, 0) scale(${currentScale.toFixed(4)})`;
           }
         }
 
@@ -407,25 +434,21 @@ export function LiquidIntro({
         rafId = requestAnimationFrame(tick);
       };
 
-      rafId = requestAnimationFrame(tick);
+      // Wait 2 clean animation frames after fonts resolve so initial hydration/paint
+      // finishes completely before elapsed=0 begins -> zero frame-1 stutter!
+      rafId = requestAnimationFrame(() => {
+        if (cancelled) return;
+        rafId = requestAnimationFrame(tick);
+      });
     });
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", remeasure);
       releaseScrollLock();
     };
-  }, [wordmarkRef, onStageChange, filterId]);
-
-  const handleSkip = () => {
-    releaseScrollLockRef.current?.();
-    releaseScrollLockRef.current = null;
-    stageRef.current = "done";
-    setRevealing(true);
-    onStageChange("done");
-    setDone(true);
-  };
+  }, [wordmarkRef, onStageChange]);
 
   if (done) return null;
 
@@ -434,116 +457,91 @@ export function LiquidIntro({
       className={`fixed inset-0 z-40 overflow-hidden select-none ${
         revealing ? "pointer-events-none" : "pointer-events-auto"
       }`}
-      aria-label="Portfolio liquid ink intro"
+      aria-label="Portfolio kinetic intro"
     >
-      {/* Hidden SVG filter definition — continuously interpolated (Zero Pop) */}
-      <svg
-        className="pointer-events-none fixed h-0 w-0 overflow-hidden"
-        aria-hidden="true"
-      >
-        <defs>
-          <filter
-            id={filterId}
-            x="0%"
-            y="0%"
-            width="100%"
-            height="70%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feGaussianBlur
-              ref={blurRef}
-              in="SourceGraphic"
-              stdDeviation="0"
-              edgeMode="none"
-              result="blurred"
-            />
-            <feColorMatrix
-              ref={matrixRef}
-              in="blurred"
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"
-              result="goo"
-            />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* Warm porcelain studio veil — pure GPU opacity dissolve in Act V */}
+      {/* Warm porcelain / obsidian studio veil — single-layer pure GPU opacity dissolve */}
       <div
         ref={backdropRef}
         className="studio-lightroom-bg absolute inset-0 will-change-opacity"
         aria-hidden="true"
       />
 
-      {/* Pure GPU-composited expanding corner wave ring */}
+      {/* Act I & IIa: Bold "Adli Hakimarzuq Sabekti" */}
       <div
-        ref={waveCrestRef}
-        style={{
-          width: "240px",
-          height: "240px",
-          background:
-            "radial-gradient(circle, transparent 52%, rgba(10, 10, 11, 0.055) 74%, transparent 100%)",
-        }}
-        className="pointer-events-none absolute top-0 left-0 origin-center rounded-full opacity-0 will-change-transform"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center px-4"
         aria-hidden="true"
-      />
-
-      {/* Pure solid-black (#0A0A0B) ink layer */}
-      <div
-        ref={inkLayerRef}
-        className="pointer-events-none absolute inset-0 will-change-opacity"
       >
-        {/* Act I & II: Bold "Adli Hakimarzuq Sabekti" */}
-        <div className="absolute inset-0 flex items-center justify-center px-4">
-          <div className="flex items-center whitespace-nowrap font-display text-[clamp(1.35rem,4.2vw,3.75rem)] leading-none font-bold tracking-[-0.03em] text-ink antialiased">
-            {LEGAL_WORDS.map((word, idx) => (
-              <span
-                key={word}
-                ref={(el) => {
-                  wordRefs.current[idx] = el;
-                }}
-                style={{
-                  marginRight: idx < LEGAL_WORDS.length - 1 ? "0.28em" : "0px",
-                }}
-                className="inline-block origin-center opacity-0 will-change-transform"
-              >
-                {word}
+        <div
+          style={{ fontSize: "clamp(1.3rem, 4.2vw, 3.85rem)" }}
+          className="font-display leading-none font-bold tracking-[-0.03em] whitespace-nowrap text-ink antialiased"
+        >
+          {LEGAL_TOKENS.map((token, idx) =>
+            token.isSpace ? (
+              <span key={`sp-${idx}`} className="inline-block whitespace-pre">
+                {" "}
               </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Act II-end, III & IV: Bold 10-letter "hakimarzuq" (matches #navbar-logo 100%) */}
-        <div className="absolute inset-0 flex items-center justify-center px-4">
-          <div
-            ref={brandRowRef}
-            className="flex origin-center items-center whitespace-nowrap font-display text-[clamp(2.25rem,5.4vw,4.75rem)] leading-none font-bold tracking-[-0.035em] text-ink opacity-0 antialiased will-change-transform"
-          >
-            {LETTERS.map((char, idx) => (
+            ) : (
               <span
-                key={`${char}-${idx}`}
+                key={`lg-${token.visIndex}`}
                 ref={(el) => {
-                  letterRefs.current[idx] = el;
+                  legalSpanRefs.current[token.visIndex] = el;
                 }}
+                style={{ opacity: 0, backfaceVisibility: "hidden" }}
                 className="inline-block origin-center will-change-transform"
               >
-                {char}
+                {token.char}
               </span>
-            ))}
-          </div>
+            )
+          )}
         </div>
       </div>
 
-      {/* Subtle studio SKIP control */}
-      {!revealing && (
-        <button
-          type="button"
-          onClick={handleSkip}
-          className="pointer-events-auto absolute right-8 bottom-7 z-10 font-mono text-[10px] tracking-[0.14em] text-ink-muted transition-colors duration-300 hover:text-ink"
+      {/* Act II & III: 10 Chunky Solid-Black Sculptural Orbiting Dots */}
+      <div className="pointer-events-none fixed inset-0" aria-hidden="true">
+        {ORBIT_INDICES.map((k) => (
+          <div
+            key={`dot-${k}`}
+            ref={(el) => {
+              dotRefs.current[k] = el;
+            }}
+            style={{
+              opacity: 0,
+              width: "30px",
+              height: "30px",
+              backfaceVisibility: "hidden",
+            }}
+            className="pointer-events-none fixed top-0 left-0 origin-center rounded-full bg-ink will-change-transform"
+          />
+        ))}
+      </div>
+
+      {/* Act III & IV: Bold Centered "hakimarzuq" -> Glides cleanly to #navbar-logo */}
+      <div
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        aria-hidden="true"
+      >
+        <div
+          ref={brandGroupRef}
+          style={{
+            fontSize: "clamp(2.85rem, 6.4vw, 5.5rem)",
+            backfaceVisibility: "hidden",
+          }}
+          className="font-display origin-center leading-none font-bold tracking-[-0.038em] whitespace-nowrap text-ink antialiased will-change-transform"
         >
-          SKIP
-        </button>
-      )}
+          {BRAND_LETTERS.map((char, k) => (
+            <span
+              key={`br-${k}`}
+              ref={(el) => {
+                brandSpanRefs.current[k] = el;
+              }}
+              style={{ opacity: 0, backfaceVisibility: "hidden" }}
+              className="inline-block origin-center will-change-transform"
+            >
+              {char}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
