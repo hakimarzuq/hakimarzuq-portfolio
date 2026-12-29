@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
   type RefObject,
 } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -40,6 +41,7 @@ export interface OrbitRibbonSceneProps {
   inView?: boolean;
   transitionState?: CaseStudyTransitionState;
   activeProjectSlug?: string | null;
+  jumpTarget?: { index: number; token: number } | null;
   scrollProgressRef: RefObject<number>;
   onSelectProject: (project: Project, origin?: ProjectSelectionOrigin) => void;
   onActiveIndexChange: (index: number) => void;
@@ -55,6 +57,7 @@ function HorizontalCurvedRibbon({
   introDone,
   transitionState = "idle",
   activeProjectSlug = null,
+  jumpTarget = null,
   scrollProgressRef,
   onSelectProject,
   onActiveIndexChange,
@@ -63,7 +66,7 @@ function HorizontalCurvedRibbon({
   onCollapseComplete,
 }: OrbitRibbonSceneProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const { gl, camera, viewport, size, invalidate } = useThree();
+  const { gl, scene, camera, viewport, size, invalidate } = useThree();
   const hoveredIndexRef = useRef<number | null>(null);
 
   const dragRotationRef = useRef(0);
@@ -205,10 +208,35 @@ function HorizontalCurvedRibbon({
     }
   }, [activeProjectSlug, selectedIndex, texturePairs, onArtSnapshotUpdate]);
 
+  // Pre-compile all GLSL shaders & render 2 warm swapchain frames silently inside the
+  // intro's motionless reading hold so the Hero reveal runs at 60 FPS from frame 0.
+  useEffect(() => {
+    gl.compile(scene, camera);
+    invalidate();
+    const rafId = requestAnimationFrame(() => invalidate());
+    return () => cancelAnimationFrame(rafId);
+  }, [gl, scene, camera, invalidate]);
+
   // Wake on-demand canvas cleanly whenever transition phase changes
   useEffect(() => {
     invalidate();
-  }, [transitionState, activeProjectSlug, invalidate]);
+  }, [transitionState, activeProjectSlug, introDone, invalidate]);
+
+  // Smoothly rotate the 3D cylinder along the shortest arc when a bottom HUD tick is clicked
+  useEffect(() => {
+    if (!jumpTarget || prevStateRef.current !== "idle") return;
+    const current = currentRotationRef.current;
+    const desired = -jumpTarget.index * arcPerPanel;
+    let angDiff = (desired - current) % (Math.PI * 2);
+    if (angDiff > Math.PI) angDiff -= Math.PI * 2;
+    if (angDiff < -Math.PI) angDiff += Math.PI * 2;
+
+    const scrollAngle = -scrollProgressRef.current * SCROLL_SWEEP_RAD;
+    const targetRot = current + angDiff;
+    dragRotationRef.current = targetRot - autoDriftRef.current - scrollAngle;
+    dragVelocityRef.current = 0;
+    invalidate();
+  }, [jumpTarget, arcPerPanel, scrollProgressRef, invalidate]);
 
   const syncRotationToAngle = useCallback(
     (targetRot: number) => {
@@ -512,15 +540,40 @@ function HorizontalCurvedRibbon({
 }
 
 export default function OrbitRibbonScene(props: OrbitRibbonSceneProps) {
+  // Keep WebGL actively presenting the flat Hero frame for 240ms after "open"
+  // so the DOM Hero + bg-canvas crossfade completes with ZERO canvas clear blink,
+  // then pause cleanly to frameloop="demand" (0% GPU while reading the case study).
+  const [openSettled, setOpenSettled] = useState(false);
+  const [isTabVisible, setIsTabVisible] = useState(true);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsTabVisible(document.visibilityState !== "hidden");
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (props.transitionState !== "open") {
+      const rafId = requestAnimationFrame(() => setOpenSettled(false));
+      return () => cancelAnimationFrame(rafId);
+    }
+    const timer = window.setTimeout(() => setOpenSettled(true), 240);
+    return () => window.clearTimeout(timer);
+  }, [props.transitionState]);
+
   const shouldRenderLoop =
     props.introDone &&
     props.inView !== false &&
-    props.transitionState !== "open";
+    isTabVisible &&
+    !(props.transitionState === "open" && openSettled);
 
   return (
     <Canvas
       frameloop={shouldRenderLoop ? "always" : "demand"}
-      dpr={[1, 1.5]}
+      dpr={[1, 1.25]}
       camera={{ position: [0, 0.08, 1.95], fov: 48, near: 0.1, far: 30 }}
       gl={{
         antialias: true,
