@@ -125,30 +125,17 @@ export const RIBBON_FRAGMENT_SHADER = /* glsl */ `
     vec4 meta = texture2D(uMetaTexture, vUv);
     vec3 baseColor = mix(artColor, meta.rgb, meta.a * uMetaOpacity);
 
-    // Subtle gallery depth falloff along curved cylinder (pure multiplicative, zero center glare!)
+    // Pure, fog-free artwork color on every card (zero haze/wash-out across the entire ribbon)
     vec3 nrm = normalize(vWorldNormal);
     vec3 lightDir = normalize(vec3(-0.22, 0.32, 0.92));
     float ndotl = max(dot(nrm, lightDir), 0.0);
-    float minShade = mix(0.94, 0.97, uDarkMode);
+    float minShade = mix(0.96, 0.98, uDarkMode);
     float edgeShade = mix(1.0, mix(minShade, 1.0, smoothstep(0.15, 0.85, ndotl)), active3d);
 
     vec3 color = baseColor * edgeShade;
 
-    // Tactile satin-glass gallery sheen gliding subtly across the curved surface with cursor movement
-    vec3 sheenDir = normalize(vec3(uPointerX * 0.65 - 0.25, 0.28, 0.88));
-    float sheenBand = pow(max(dot(nrm, sheenDir), 0.0), 10.0) * (1.0 - abs(vUv.y - 0.5) * 0.8);
-    float sheenIntensity = mix(0.032, 0.048, uDarkMode) * active3d;
-    color += vec3(0.95, 0.96, 1.0) * sheenBand * sheenIntensity;
-
-    float hoverBoost = mix(1.035, 1.065, uDarkMode);
+    float hoverBoost = mix(1.03, 1.055, uDarkMode);
     color = mix(color, color * hoverBoost, uHover * active3d);
-
-    float fogFactor = smoothstep(uFogNear, uFogFar, vViewDepth) * active3d;
-
-    // Gentle peripheral depth focus: distant side panels subtly soften saturation (~14%)
-    float luma = dot(color, vec3(0.299, 0.587, 0.114));
-    color = mix(color, vec3(luma), fogFactor * 0.22);
-    color = mix(color, uFogColor, fogFactor);
 
     gl_FragColor = vec4(color, uOpacity);
     #include <colorspace_fragment>
@@ -165,14 +152,12 @@ export const RIBBON_FRAGMENT_SHADER = /* glsl */ `
       float sideSeam = smoothstep(0.0045, 0.0005, vUv.x) + smoothstep(0.9955, 0.9995, vUv.x);
       float darkRim = clamp(topBottomRim * 0.22 + sideSeam * 0.15, 0.0, 0.26)
         * uDarkMode
-        * active3d
-        * (1.0 - fogFactor * 0.72);
+        * active3d;
       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.92, 0.93, 0.96), darkRim);
 
       float lightHairline = clamp(topBottomRim * 0.08 + sideSeam * 0.06, 0.0, 0.1)
         * (1.0 - uDarkMode)
-        * active3d
-        * (1.0 - fogFactor * 0.75);
+        * active3d;
       gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.06, 0.06, 0.08), lightHairline);
     }
   }

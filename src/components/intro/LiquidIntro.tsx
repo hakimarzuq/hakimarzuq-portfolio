@@ -236,7 +236,9 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
           const dotBirth = popStart + T_DOT_LAUNCH_DELAY;
 
           if (elapsed < dotBirth) {
-            dotEl.style.opacity = "0";
+            const initX = (legalPoints[anchorVisIdx]?.x ?? cx) - dotHalf;
+            const initY = (legalPoints[anchorVisIdx]?.y ?? cy) - dotHalf;
+            dotEl.style.transform = `translate3d(${initX.toFixed(2)}px, ${initY.toFixed(2)}px, 0) scale(0)`;
             continue;
           }
 
@@ -328,9 +330,8 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
           }
 
           if (!visible || scale <= 0.01) {
-            dotEl.style.opacity = "0";
+            dotEl.style.transform = `translate3d(${(x - dotHalf).toFixed(2)}px, ${(y - dotHalf).toFixed(2)}px, 0) scale(0)`;
           } else {
-            dotEl.style.opacity = "1";
             dotEl.style.transform = `translate3d(${(x - dotHalf).toFixed(2)}px, ${(y - dotHalf).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
           }
         }
@@ -346,15 +347,12 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
           const letterBirth = swoopStart + T_SWOOP_DUR * 0.84;
 
           if (elapsed < letterBirth) {
-            span.style.opacity = "0";
             span.style.transform =
-              "translate3d(0, 26px, 0) scale(0.22) rotate(-6deg)";
+              "translate3d(0, 26px, 0) scale(0) rotate(-6deg)";
           } else {
             const bounceT = clamp01(
               (elapsed - letterBirth) / T_LETTER_BOUNCE_DUR
             );
-            // Always 100% solid pitch black on arrival — zero semi-transparent gray!
-            span.style.opacity = "1";
 
             if (bounceT >= 1) {
               span.style.transform = "translate3d(0, 0, 0) scale(1) rotate(0deg)";
@@ -496,7 +494,7 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
         </div>
       </div>
 
-      {/* Act II & III: 10 Chunky Solid-Black Sculptural Orbiting Dots */}
+      {/* Act II & III: 10 Chunky Solid-Black Sculptural Orbiting Dots (pre-promoted on GPU via scale(0)) */}
       <div className="pointer-events-none fixed inset-0" aria-hidden="true">
         {ORBIT_INDICES.map((k) => (
           <div
@@ -505,7 +503,7 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
               dotRefs.current[k] = el;
             }}
             style={{
-              opacity: 0,
+              transform: "translate3d(0, 0, 0) scale(0)",
               width: "30px",
               height: "30px",
               backfaceVisibility: "hidden",
@@ -534,7 +532,10 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
               ref={(el) => {
                 brandSpanRefs.current[k] = el;
               }}
-              style={{ opacity: 0, backfaceVisibility: "hidden" }}
+              style={{
+                transform: "translate3d(0, 26px, 0) scale(0)",
+                backfaceVisibility: "hidden",
+              }}
               className="inline-block origin-center will-change-transform"
             >
               {char}

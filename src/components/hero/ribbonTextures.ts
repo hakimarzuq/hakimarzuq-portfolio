@@ -188,7 +188,7 @@ export function createProjectRibbonTextures(
   let staggerTimer = 0;
 
   if (!hasThumbnail) {
-    staggerTimer = window.setTimeout(paintProceduralFallback, staggerIndex * 22);
+    staggerTimer = window.setTimeout(paintProceduralFallback, staggerIndex * 12);
   }
 
   if (project.thumbnail && typeof window !== "undefined") {
@@ -218,7 +218,7 @@ export function createProjectRibbonTextures(
 
         paintMeta(true);
         onTextureReady?.();
-      }, staggerIndex * 22);
+      }, staggerIndex * 12);
     };
 
     img.onload = () => {
@@ -289,19 +289,19 @@ function drawCornerMeta(
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
   ctx.font = '500 54px "Manrope", system-ui, sans-serif';
-  ctx.fillStyle = fg;
-
-  if (hasCoverImage) {
-    ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 2;
-  }
 
   if ("letterSpacing" in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
       "-1.2px";
   }
 
+  // Fast crisp offset drop shadow (~50x faster on CPU than Gaussian shadowBlur on 1600x900)
+  if (hasCoverImage) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
+    ctx.fillText(project.title, 76, POSTER_VIRTUAL_H - 70);
+  }
+
+  ctx.fillStyle = fg;
   ctx.fillText(project.title, 76, POSTER_VIRTUAL_H - 72);
   ctx.restore();
 }

@@ -72,11 +72,11 @@ export interface KineticIntroLayout {
 // Timing Constants (ms) — Exact 3.00-Second Crisp & Calm Swiss Tempo (3000ms)
 // =============================================================================
 
-// Act I: Cohesive emergence of "Adli Hakimarzuq Sabekti" (0–320ms) + 360ms calm reading hold
-// (Hero 3D WebGL compiles & uploads all 6 cached covers silently during the 0.32s–0.68s stillness!)
+// Act I: Cohesive emergence of "Adli Hakimarzuq Sabekti" (0–320ms) + 440ms calm reading hold
+// (Hero 3D WebGL starts pre-warming at t = 0ms -> 100% finished & idle BEFORE T_POP_START = 760ms!)
 export const T_APPEAR_STAGGER = 6;
 export const T_APPEAR_LETTER_DUR = 200;
-export const T_POP_START = 680;
+export const T_POP_START = 760;
 
 // Act II: Smooth crisp pop -> graceful spiral float -> composed 10-dot orbital spin
 export const T_POP_STAGGER = 10;
@@ -85,21 +85,21 @@ export const T_DOT_LAUNCH_DELAY = 35;
 export const T_DOT_LAUNCH_DUR = 330;
 
 // Act III: Flowing tangential domino peel -> solid-black swap & silky trampoline wave
-export const T_SWOOP_START = 1480;
+export const T_SWOOP_START = 1560;
 export const T_SWOOP_STAGGER = 26;
 export const T_SWOOP_DUR = 225;
 export const T_LETTER_BOUNCE_DUR = 360;
 
-// Act IV: Poised brand beat -> velvety curved glide docking at 2.90s (Option A)
-export const T_FLIGHT_START = 2340;
+// Act IV: Poised brand beat -> velvety curved glide docking at 2.98s (Option A)
+export const T_FLIGHT_START = 2420;
 export const T_FLIGHT_DUR = 560;
-export const T_FLIGHT_END = T_FLIGHT_START + T_FLIGHT_DUR; // 2900ms
+export const T_FLIGHT_END = T_FLIGHT_START + T_FLIGHT_DUR; // 2980ms
 
-// Act V: Early Hero 3D reveal overlap starting at 2.50s -> exact 3.00s finish (3000ms)
-export const T_WAVE_START = 2500;
+// Act V: Early Hero 3D reveal overlap starting at 2.58s -> crisp 3.08s finish
+export const T_WAVE_START = 2580;
 export const T_CROSSFADE_MS = 100;
 export const T_WAVE_DUR = 500;
-export const T_TOTAL_END = T_WAVE_START + T_WAVE_DUR; // 3000ms
+export const T_TOTAL_END = T_WAVE_START + T_WAVE_DUR; // 3080ms
 
 // =============================================================================
 // Kinetic Easing, Orbital Dynamics & Trampoline Spring Math

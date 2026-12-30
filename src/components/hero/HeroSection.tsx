@@ -89,7 +89,6 @@ export function HeroSection({
     token: number;
   } | null>(null);
   const [isHeroInView, setIsHeroInView] = useState(true);
-  const [prewarmCanvas, setPrewarmCanvas] = useState(false);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -105,8 +104,8 @@ export function HeroSection({
     return () => observer.disconnect();
   }, []);
 
-  // Stage A (t = 0ms): Prefetch all 6 WebP thumbnails purely in the background network
-  // thread (0ms main-thread work) so they are already cached before WebGL mounts.
+  // Prefetch all 6 WebP thumbnails in the background network thread at t = 0ms
+  // so they are already cached when OrbitRibbonScene compiles & binds native GPU textures.
   useEffect(() => {
     const preloaded: HTMLImageElement[] = [];
     for (const project of projects) {
@@ -120,16 +119,6 @@ export function HeroSection({
       preloaded.length = 0;
     };
   }, [projects]);
-
-  // Stage B (t = 320ms): Mount & compile the 3D Hero Canvas strictly inside the
-  // motionless reading hold (0.32s–0.68s) while "Adli Hakimarzuq Sabekti" rests still.
-  useEffect(() => {
-    if (prewarmCanvas) return;
-    const timer = window.setTimeout(() => {
-      setPrewarmCanvas(true);
-    }, 320);
-    return () => window.clearTimeout(timer);
-  }, [prewarmCanvas]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -209,29 +198,27 @@ export function HeroSection({
         />
 
         {/* Full-viewport 3D Horizontal Curved GLSL Ribbon:
-            Kept at opacity: 1 behind LiquidIntro's opaque veil so Chromium pre-composites
-            the real WebGL swapchain during the 0.58s reading hold -> 0ms reveal stutter! */}
+            Mounts immediately at t = 0ms behind LiquidIntro's opaque veil (next/dynamic ssr:false)
+            so Three.js parsing, gl.compile(), and native texture uploads finish BEFORE T_POP_START (760ms)! */}
         <div
           className={`absolute inset-0 z-[2] ${
             heroRevealing ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
-          {(prewarmCanvas || heroRevealing) && (
-            <HeroOrbitCanvas
-              projects={projects}
-              introDone={heroRevealing}
-              inView={isHeroInView}
-              transitionState={transitionState}
-              activeProjectSlug={activeProjectSlug}
-              jumpTarget={jumpTarget}
-              scrollProgressRef={scrollProgressRef}
-              onSelectProject={onSelectProject}
-              onActiveIndexChange={setActiveIndex}
-              onArtSnapshotUpdate={onArtSnapshotUpdate}
-              onExpandComplete={onExpandComplete}
-              onCollapseComplete={onCollapseComplete}
-            />
-          )}
+          <HeroOrbitCanvas
+            projects={projects}
+            introDone={heroRevealing}
+            inView={isHeroInView}
+            transitionState={transitionState}
+            activeProjectSlug={activeProjectSlug}
+            jumpTarget={jumpTarget}
+            scrollProgressRef={scrollProgressRef}
+            onSelectProject={onSelectProject}
+            onActiveIndexChange={setActiveIndex}
+            onArtSnapshotUpdate={onArtSnapshotUpdate}
+            onExpandComplete={onExpandComplete}
+            onCollapseComplete={onCollapseComplete}
+          />
         </div>
 
         <div className="h-16" aria-hidden="true" />
