@@ -116,18 +116,20 @@ export const RIBBON_FRAGMENT_SHADER = /* glsl */ `
       edgeMask = leftFade * rightFade;
     }
 
-    vec3 artColor = texture2D(uTexture, artUv).rgb;
+    float active3d = 1.0 - uExpand;
+
+    // Slight negative mipmap LOD bias (-0.35) keeps curved 3D artwork razor-sharp against trilinear blur
+    vec3 artColor = texture2D(uTexture, artUv, -0.35 * active3d).rgb;
 
     // Composite corner metadata overlay (fades out cleanly in first 200ms!)
     vec4 meta = texture2D(uMetaTexture, vUv);
     vec3 baseColor = mix(artColor, meta.rgb, meta.a * uMetaOpacity);
 
     // Subtle gallery depth falloff along curved cylinder (pure multiplicative, zero center glare!)
-    float active3d = 1.0 - uExpand;
     vec3 nrm = normalize(vWorldNormal);
     vec3 lightDir = normalize(vec3(-0.22, 0.32, 0.92));
     float ndotl = max(dot(nrm, lightDir), 0.0);
-    float minShade = mix(0.91, 0.95, uDarkMode);
+    float minShade = mix(0.94, 0.97, uDarkMode);
     float edgeShade = mix(1.0, mix(minShade, 1.0, smoothstep(0.15, 0.85, ndotl)), active3d);
 
     vec3 color = baseColor * edgeShade;

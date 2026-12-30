@@ -252,7 +252,7 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
 
           if (elapsed < swoopStart) {
             const launchT = clamp01((elapsed - dotBirth) / T_DOT_LAUNCH_DUR);
-            const birthT = clamp01((elapsed - dotBirth) / 185);
+            const birthT = clamp01((elapsed - dotBirth) / 125);
             scale = 0.22 + 0.78 * easeOutBack(birthT, 1.5);
 
             // Sweeping spiral overshoot during launch -> settles smoothly into living orbit
@@ -359,7 +359,7 @@ export function LiquidIntro({ wordmarkRef, onStageChange }: LiquidIntroProps) {
             if (bounceT >= 1) {
               span.style.transform = "translate3d(0, 0, 0) scale(1) rotate(0deg)";
             } else {
-              const spring = dampedSpring(bounceT, 11.2, 4.5);
+              const spring = dampedSpring(bounceT, 10.8, 4.6);
               const scale = 0.28 + 0.72 * spring;
               const yOffset = (1 - spring) * 24;
               const rotDeg = (1 - spring) * -5.5;

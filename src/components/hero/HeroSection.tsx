@@ -121,13 +121,13 @@ export function HeroSection({
     };
   }, [projects]);
 
-  // Stage B (t = 580ms): Mount & compile the 3D Hero Canvas strictly inside the
-  // motionless reading hold (0.56s–1.16s) while "Adli Hakimarzuq Sabekti" rests still.
+  // Stage B (t = 320ms): Mount & compile the 3D Hero Canvas strictly inside the
+  // motionless reading hold (0.32s–0.68s) while "Adli Hakimarzuq Sabekti" rests still.
   useEffect(() => {
     if (prewarmCanvas) return;
     const timer = window.setTimeout(() => {
       setPrewarmCanvas(true);
-    }, 580);
+    }, 320);
     return () => window.clearTimeout(timer);
   }, [prewarmCanvas]);
 

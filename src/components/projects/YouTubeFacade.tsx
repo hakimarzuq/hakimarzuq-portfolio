@@ -15,6 +15,8 @@ interface YouTubeFacadeProps {
  */
 export function YouTubeFacade({ project }: YouTubeFacadeProps) {
   const [playing, setPlaying] = useState(false);
+  const [failedSlug, setFailedSlug] = useState<string | null>(null);
+  const useFallbackCover = failedSlug === project.slug;
 
   if (project.youtubeId && playing) {
     return (
@@ -22,7 +24,7 @@ export function YouTubeFacade({ project }: YouTubeFacadeProps) {
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${project.youtubeId}?autoplay=1&rel=0`}
           title={`${project.title} gameplay walkthrough`}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
           allowFullScreen
           className="h-full w-full"
         />
@@ -30,9 +32,10 @@ export function YouTubeFacade({ project }: YouTubeFacadeProps) {
     );
   }
 
-  const facadePosterUrl = project.youtubeId
-    ? `/api/yt-thumb/${project.youtubeId}`
-    : project.thumbnail;
+  const facadePosterUrl =
+    project.youtubeId && !useFallbackCover
+      ? `/api/yt-thumb/${project.youtubeId}`
+      : project.thumbnail;
 
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0c]">
@@ -43,6 +46,11 @@ export function YouTubeFacade({ project }: YouTubeFacadeProps) {
           alt={`${project.title} video walkthrough cover`}
           loading="lazy"
           decoding="async"
+          onError={() => {
+            if (!useFallbackCover && project.thumbnail) {
+              setFailedSlug(project.slug);
+            }
+          }}
           className="h-full w-full object-cover"
         />
       ) : (
@@ -56,7 +64,7 @@ export function YouTubeFacade({ project }: YouTubeFacadeProps) {
           aria-label={`Play ${project.title} video walkthrough`}
           className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 transition-colors hover:bg-black/20"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-ink transition-transform duration-300 group-hover:scale-105">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#0a0a0b] transition-transform duration-300 group-hover:scale-105">
             <Play className="ml-0.5 h-5 w-5 fill-current" />
           </span>
           <span className="font-mono text-[10px] tracking-[0.16em] text-white/85">

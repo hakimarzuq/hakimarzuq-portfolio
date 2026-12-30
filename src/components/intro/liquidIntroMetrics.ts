@@ -69,44 +69,44 @@ export interface KineticIntroLayout {
 }
 
 // =============================================================================
-// Timing Constants (ms) — Golden 5.0-Second Smooth Swiss Tempo (Zero-Lag)
+// Timing Constants (ms) — Exact 3.00-Second Crisp & Calm Swiss Tempo (3000ms)
 // =============================================================================
 
-// Act I: Gentle emergence of "Adli Hakimarzuq Sabekti" (0–560ms) + 600ms calm reading hold
-// (Hero 3D WebGL compiles & uploads all 6 cached covers silently during the 0.58s–1.16s stillness!)
-export const T_APPEAR_STAGGER = 14;
-export const T_APPEAR_LETTER_DUR = 280;
-export const T_POP_START = 1160;
+// Act I: Cohesive emergence of "Adli Hakimarzuq Sabekti" (0–320ms) + 360ms calm reading hold
+// (Hero 3D WebGL compiles & uploads all 6 cached covers silently during the 0.32s–0.68s stillness!)
+export const T_APPEAR_STAGGER = 6;
+export const T_APPEAR_LETTER_DUR = 200;
+export const T_POP_START = 680;
 
 // Act II: Smooth crisp pop -> graceful spiral float -> composed 10-dot orbital spin
-export const T_POP_STAGGER = 20;
-export const T_POP_LETTER_DUR = 150;
-export const T_DOT_LAUNCH_DELAY = 55;
-export const T_DOT_LAUNCH_DUR = 520;
+export const T_POP_STAGGER = 10;
+export const T_POP_LETTER_DUR = 115;
+export const T_DOT_LAUNCH_DELAY = 35;
+export const T_DOT_LAUNCH_DUR = 330;
 
 // Act III: Flowing tangential domino peel -> solid-black swap & silky trampoline wave
-export const T_SWOOP_START = 2760;
-export const T_SWOOP_STAGGER = 42;
-export const T_SWOOP_DUR = 340;
-export const T_LETTER_BOUNCE_DUR = 560;
+export const T_SWOOP_START = 1480;
+export const T_SWOOP_STAGGER = 26;
+export const T_SWOOP_DUR = 225;
+export const T_LETTER_BOUNCE_DUR = 360;
 
-// Act IV: Poised brand beat -> velvety curved glide docking at exact 5.0s (Option A)
-export const T_FLIGHT_START = 4200;
-export const T_FLIGHT_DUR = 820;
-export const T_FLIGHT_END = T_FLIGHT_START + T_FLIGHT_DUR; // 5020ms
+// Act IV: Poised brand beat -> velvety curved glide docking at 2.90s (Option A)
+export const T_FLIGHT_START = 2340;
+export const T_FLIGHT_DUR = 560;
+export const T_FLIGHT_END = T_FLIGHT_START + T_FLIGHT_DUR; // 2900ms
 
-// Act V: Early 50% Hero 3D reveal overlap -> Hero already open right as logo docks at 5.0s
-export const T_WAVE_START = T_FLIGHT_START + Math.round(T_FLIGHT_DUR * 0.5); // 4610ms
-export const T_CROSSFADE_MS = 140;
-export const T_WAVE_DUR = 660;
-export const T_TOTAL_END = T_WAVE_START + T_WAVE_DUR; // 5270ms
+// Act V: Early Hero 3D reveal overlap starting at 2.50s -> exact 3.00s finish (3000ms)
+export const T_WAVE_START = 2500;
+export const T_CROSSFADE_MS = 100;
+export const T_WAVE_DUR = 500;
+export const T_TOTAL_END = T_WAVE_START + T_WAVE_DUR; // 3000ms
 
 // =============================================================================
 // Kinetic Easing, Orbital Dynamics & Trampoline Spring Math
 // =============================================================================
 
 /** Smooth overshoot pop curve for chunky dot birth */
-export function easeOutBack(t: number, overshoot = 1.55): number {
+export function easeOutBack(t: number, overshoot = 1.5): number {
   const x = clamp01(t);
   const u = x - 1;
   return 1 + (overshoot + 1) * u * u * u + overshoot * u * u;
@@ -114,9 +114,9 @@ export function easeOutBack(t: number, overshoot = 1.55): number {
 
 /**
  * Velvety damped elastic spring for the "Search" letter trampoline wave:
- * 0.0 -> ~1.26 (buoyant lift) -> ~0.92 (soft dip) -> ~1.02 -> 1.00
+ * 0.0 -> ~1.24 (buoyant lift) -> ~0.93 (soft dip) -> ~1.02 -> 1.00
  */
-export function dampedSpring(t: number, frequency = 11.2, damping = 4.5): number {
+export function dampedSpring(t: number, frequency = 10.8, damping = 4.6): number {
   const x = clamp01(t);
   if (x <= 0) return 0;
   if (x >= 1) return 1;
@@ -127,15 +127,15 @@ export function dampedSpring(t: number, frequency = 11.2, damping = 4.5): number
 }
 
 /**
- * Composed, silky clockwise orbital angle (~1.95 rad/s):
- * Smooth gentle spiral settle -> unhurried sculptural cruise -> graceful flow into peel-off.
+ * Calm, composed clockwise orbital angle (~1.90 rad/s — intentionally unhurried
+ * so the 3.00s duration feels crisp and confident, never frantic).
  */
 export function getOrbitAngle(elapsedMs: number): number {
   const tSec = Math.max(0, (elapsedMs - T_POP_START) * 0.001);
   return (
-    1.95 * tSec +
-    0.26 * (1 - Math.exp(-2.6 * tSec)) -
-    0.08 * Math.sin(Math.min(tSec, 2.5) * (Math.PI / 1.25))
+    1.9 * tSec +
+    0.2 * (1 - Math.exp(-3.0 * tSec)) -
+    0.05 * Math.sin(Math.min(tSec, 1.8) * (Math.PI / 0.9))
   );
 }
 

@@ -18,8 +18,8 @@ export async function GET(
 
   return fetchProxiedImage({
     candidates: [
-      `https://lh3.googleusercontent.com/d/${id}=w1400`,
-      `https://drive.google.com/thumbnail?id=${id}&sz=w1400`,
+      `https://lh3.googleusercontent.com/d/${id}=w2048`,
+      `https://drive.google.com/thumbnail?id=${id}&sz=w2048`,
     ],
     minBytes: 1500,
     requireImageContentType: true,

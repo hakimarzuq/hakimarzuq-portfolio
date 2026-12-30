@@ -87,7 +87,7 @@ export function RibbonPanel({
     const wingB = parseInt(wingHex.slice(5, 7), 16) / 255;
 
     return {
-      uTexture: { value: texturePair.artTexture },
+      uTexture: { value: texturePair.getArtTexture() },
       uMetaTexture: { value: texturePair.metaTexture },
       uVelocity: { value: 0 },
       uHover: { value: 0 },
@@ -104,14 +104,14 @@ export function RibbonPanel({
       uHeroAspect: { value: 2.34 },
       uWingColorSrgb: { value: new THREE.Vector3(wingR, wingG, wingB) },
       uFogColor: { value: LIGHT_FOG_COLOR.clone() },
-      uFogNear: { value: 7.4 },
-      uFogFar: { value: 12.6 },
+      uFogNear: { value: 8.8 },
+      uFogFar: { value: 14.2 },
     };
   }, [texturePair, project]);
 
   const reflectionUniforms = useMemo(
     () => ({
-      uTexture: { value: texturePair.artTexture },
+      uTexture: { value: texturePair.getArtTexture() },
       uVelocity: { value: 0 },
       uHover: { value: 0 },
       uPushBack: { value: 0 },
@@ -120,8 +120,8 @@ export function RibbonPanel({
       uPanelAspect: { value: TEX_ASPECT },
       uTexAspect: { value: TEX_ASPECT },
       uFogColor: { value: LIGHT_FOG_COLOR.clone() },
-      uFogNear: { value: 7.4 },
-      uFogFar: { value: 12.6 },
+      uFogNear: { value: 8.8 },
+      uFogFar: { value: 14.2 },
     }),
     [texturePair]
   );
@@ -156,9 +156,13 @@ export function RibbonPanel({
     const tv = transitionValuesRef.current;
     const isSelected = tv.selectedIndex === index;
     const texAspect = texturePair.getArtAspect();
+    const artTex = texturePair.getArtTexture();
 
     if (matRef.current) {
       const u = matRef.current.uniforms;
+      if (u.uTexture.value !== artTex) {
+        u.uTexture.value = artTex;
+      }
       u.uVelocity.value = velocityRef.current;
       u.uHover.value = hoverSmoothRef.current;
       u.uDarkMode.value = darkSmoothRef.current;
@@ -188,6 +192,9 @@ export function RibbonPanel({
 
       if (reflOpacity > 0.004) {
         const ru = reflMatRef.current.uniforms;
+        if (ru.uTexture.value !== artTex) {
+          ru.uTexture.value = artTex;
+        }
         ru.uVelocity.value = velocityRef.current;
         ru.uHover.value = hoverSmoothRef.current;
         ru.uPushBack.value = isSelected ? 0 : tv.neighborPushBack;

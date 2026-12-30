@@ -573,7 +573,7 @@ export default function OrbitRibbonScene(props: OrbitRibbonSceneProps) {
   return (
     <Canvas
       frameloop={shouldRenderLoop ? "always" : "demand"}
-      dpr={[1, 1.25]}
+      dpr={[1, 1.75]}
       camera={{ position: [0, 0.08, 1.95], fov: 48, near: 0.1, far: 30 }}
       gl={{
         antialias: true,

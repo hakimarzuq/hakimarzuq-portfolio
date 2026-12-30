@@ -6,17 +6,14 @@ import {
   POSTER_VIRTUAL_W,
 } from "./ribbonPosters";
 
-// Fixed immutable GPU canvas dimensions (WebGL2 texStorage2D forbids resizing after upload)
-// 1920x824 = exact 21:9 at full 1080p width; 1024x576 meta overlay cuts CPU shadow paint 4x
 const ART_16X9_W = 1600;
 const ART_16X9_H = 900;
-const ART_WIDE_W = 1920;
-const ART_WIDE_H = 824;
-const META_W = 1024;
-const META_H = 576;
+const META_W = 1600;
+const META_H = 900;
 
 export interface ProjectRibbonTexturePair {
-  artTexture: THREE.CanvasTexture;
+  /** Returns the currently active art texture (swaps cleanly to native-res THREE.Texture on decode) */
+  getArtTexture: () => THREE.Texture;
   metaTexture: THREE.CanvasTexture;
   getArtAspect: () => number;
   warmArtSnapshot: () => void;
@@ -24,29 +21,35 @@ export interface ProjectRibbonTexturePair {
   dispose: () => void;
 }
 
+function createSolidPlaceholderTexture(): THREE.DataTexture {
+  // 2x2 neutral obsidian placeholder (16 bytes of VRAM, zero Canvas2D overhead)
+  const data = new Uint8Array([
+    12, 12, 14, 255, 12, 12, 14, 255, 12, 12, 14, 255, 12, 12, 14, 255,
+  ]);
+  const tex = new THREE.DataTexture(data, 2, 2, THREE.RGBAFormat);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /**
- * Generates paired Full-HD 16:9 CanvasTextures per project:
- * - artTexture: clean artwork / HD cover (no corner text) for seamless 0px Hero handoff
- * - metaTexture: transparent corner metadata layer so 3D card text fades cleanly in 200ms
+ * Generates razor-sharp native-resolution textures per project:
+ * - Thumbnail cards: uploads the decoded HTMLImageElement directly at 1:1 native
+ *   resolution (e.g. 2240x960) with 16x anisotropic filtering — zero Canvas2D downscaling!
+ * - Procedural fallback cards: renders a 1600x900 CanvasTexture.
+ * - metaTexture: crisp 1600x900 transparent title overlay (fades cleanly in 200ms on expand).
  */
 export function createProjectRibbonTextures(
   project: Project,
-  maxAnisotropy = 8,
+  maxAnisotropy = 16,
   staggerIndex = 0,
   onTextureReady?: () => void
 ): ProjectRibbonTexturePair {
   const hasThumbnail = Boolean(project.thumbnail);
-  const artW = hasThumbnail ? ART_WIDE_W : ART_16X9_W;
-  const artH = hasThumbnail ? ART_WIDE_H : ART_16X9_H;
-
-  const artCanvas = document.createElement("canvas");
-  artCanvas.width = artW;
-  artCanvas.height = artH;
-  const artCtx = artCanvas.getContext("2d", { alpha: false });
-  if (artCtx) {
-    artCtx.imageSmoothingEnabled = true;
-    artCtx.imageSmoothingQuality = "high";
-  }
+  const effectiveAniso = Math.min(maxAnisotropy, 16);
 
   const metaCanvas = document.createElement("canvas");
   metaCanvas.width = META_W;
@@ -57,23 +60,38 @@ export function createProjectRibbonTextures(
     metaCtx.imageSmoothingQuality = "high";
   }
 
-  const configureTexture = (canvas: HTMLCanvasElement, mipmaps: boolean) => {
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = Math.min(maxAnisotropy, 8);
-    tex.minFilter = mipmaps
-      ? THREE.LinearMipmapLinearFilter
-      : THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    tex.generateMipmaps = mipmaps;
-    return tex;
-  };
+  const metaTexture = new THREE.CanvasTexture(metaCanvas);
+  metaTexture.colorSpace = THREE.SRGBColorSpace;
+  metaTexture.anisotropy = effectiveAniso;
+  metaTexture.minFilter = THREE.LinearFilter;
+  metaTexture.magFilter = THREE.LinearFilter;
+  metaTexture.generateMipmaps = false;
 
-  const artTexture = configureTexture(artCanvas, true);
-  const metaTexture = configureTexture(metaCanvas, false);
+  let artCanvas: HTMLCanvasElement | null = null;
+  let artCtx: CanvasRenderingContext2D | null = null;
+  let activeArtTexture: THREE.Texture;
 
-  let loadedImg: HTMLImageElement | null = null;
-  let currentArtAspect = 16 / 9;
+  if (hasThumbnail) {
+    activeArtTexture = createSolidPlaceholderTexture();
+  } else {
+    artCanvas = document.createElement("canvas");
+    artCanvas.width = ART_16X9_W;
+    artCanvas.height = ART_16X9_H;
+    artCtx = artCanvas.getContext("2d", { alpha: false });
+    if (artCtx) {
+      artCtx.imageSmoothingEnabled = true;
+      artCtx.imageSmoothingQuality = "high";
+    }
+    const canvasTex = new THREE.CanvasTexture(artCanvas);
+    canvasTex.colorSpace = THREE.SRGBColorSpace;
+    canvasTex.anisotropy = effectiveAniso;
+    canvasTex.minFilter = THREE.LinearMipmapLinearFilter;
+    canvasTex.magFilter = THREE.LinearFilter;
+    canvasTex.generateMipmaps = true;
+    activeArtTexture = canvasTex;
+  }
+
+  let currentArtAspect = hasThumbnail ? 21 / 9 : 16 / 9;
   let cachedBlobUrl: string | undefined;
   let disposed = false;
   let snapshotQueued = false;
@@ -83,11 +101,71 @@ export function createProjectRibbonTextures(
     project.visualMotif === "horror" ||
     project.visualMotif === "web3d";
 
+  const paintMeta = (hasCoverImage: boolean) => {
+    if (!metaCtx || disposed) return;
+    metaCtx.save();
+    metaCtx.setTransform(1, 0, 0, 1, 0, 0);
+    metaCtx.clearRect(0, 0, META_W, META_H);
+    metaCtx.setTransform(
+      META_W / POSTER_VIRTUAL_W,
+      0,
+      0,
+      META_H / POSTER_VIRTUAL_H,
+      0,
+      0
+    );
+    drawCornerMeta(
+      metaCtx,
+      project,
+      hasCoverImage ? true : darkMotif,
+      hasCoverImage
+    );
+    metaCtx.restore();
+    metaTexture.needsUpdate = true;
+  };
+
+  const paintProceduralFallback = () => {
+    if (disposed) return;
+    if (!artCanvas) {
+      artCanvas = document.createElement("canvas");
+      artCanvas.width = ART_16X9_W;
+      artCanvas.height = ART_16X9_H;
+      artCtx = artCanvas.getContext("2d", { alpha: false });
+      const fallbackTex = new THREE.CanvasTexture(artCanvas);
+      fallbackTex.colorSpace = THREE.SRGBColorSpace;
+      fallbackTex.anisotropy = effectiveAniso;
+      fallbackTex.minFilter = THREE.LinearMipmapLinearFilter;
+      fallbackTex.magFilter = THREE.LinearFilter;
+      fallbackTex.generateMipmaps = true;
+      activeArtTexture.dispose();
+      activeArtTexture = fallbackTex;
+    }
+
+    if (artCtx) {
+      artCtx.save();
+      artCtx.setTransform(
+        ART_16X9_W / POSTER_VIRTUAL_W,
+        0,
+        0,
+        ART_16X9_H / POSTER_VIRTUAL_H,
+        0,
+        0
+      );
+      drawEditorialPoster(artCtx, project.visualMotif);
+      artCtx.restore();
+      activeArtTexture.needsUpdate = true;
+      currentArtAspect = 16 / 9;
+    }
+    paintMeta(false);
+    onTextureReady?.();
+  };
+
   const warmArtSnapshot = () => {
     if (
       disposed ||
       cachedBlobUrl ||
       snapshotQueued ||
+      !artCanvas ||
       typeof artCanvas.toBlob !== "function"
     ) {
       return;
@@ -102,141 +180,70 @@ export function createProjectRibbonTextures(
         cachedBlobUrl = nextUrl;
       },
       "image/jpeg",
-      0.94
+      0.95
     );
   };
 
-  const paint = () => {
-    if (disposed) return;
-
-    if (artCtx) {
-      if (loadedImg) {
-        const imgW = loadedImg.naturalWidth || loadedImg.width;
-        const imgH = loadedImg.naturalHeight || loadedImg.height;
-        const imgAspect = imgW / Math.max(1, imgH);
-
-        if (imgAspect > 16 / 9 + 0.05) {
-          // Draw full 21:9 cover cleanly into fixed-size immutable canvas (zero resize!)
-          artCtx.save();
-          artCtx.setTransform(1, 0, 0, 1, 0, 0);
-          artCtx.drawImage(loadedImg, 0, 0, artW, artH);
-          artCtx.restore();
-          currentArtAspect = imgAspect;
-        } else {
-          artCtx.save();
-          artCtx.setTransform(
-            artW / POSTER_VIRTUAL_W,
-            0,
-            0,
-            artH / POSTER_VIRTUAL_H,
-            0,
-            0
-          );
-          drawThumbnailCover(artCtx, loadedImg);
-          artCtx.restore();
-          currentArtAspect = 16 / 9;
-        }
-      } else if (hasThumbnail) {
-        // Quiet neutral dark base while WebP decodes off-main-thread (never flash fallback posters!)
-        artCtx.save();
-        artCtx.setTransform(1, 0, 0, 1, 0, 0);
-        artCtx.fillStyle = "#0c0c0e";
-        artCtx.fillRect(0, 0, artW, artH);
-        artCtx.restore();
-        currentArtAspect = 21 / 9;
-      } else {
-        artCtx.save();
-        artCtx.setTransform(
-          artW / POSTER_VIRTUAL_W,
-          0,
-          0,
-          artH / POSTER_VIRTUAL_H,
-          0,
-          0
-        );
-        drawEditorialPoster(artCtx, project.visualMotif);
-        artCtx.restore();
-        currentArtAspect = 16 / 9;
-      }
-      artTexture.needsUpdate = true;
-
-      if (cachedBlobUrl) {
-        URL.revokeObjectURL(cachedBlobUrl);
-        cachedBlobUrl = undefined;
-      }
-    }
-
-    if (metaCtx) {
-      metaCtx.save();
-      metaCtx.setTransform(1, 0, 0, 1, 0, 0);
-      metaCtx.clearRect(0, 0, META_W, META_H);
-      metaCtx.setTransform(
-        META_W / POSTER_VIRTUAL_W,
-        0,
-        0,
-        META_H / POSTER_VIRTUAL_H,
-        0,
-        0
-      );
-      drawCornerMeta(
-        metaCtx,
-        project,
-        loadedImg ? true : darkMotif,
-        Boolean(loadedImg)
-      );
-      metaCtx.restore();
-      metaTexture.needsUpdate = true;
-    }
-
-    onTextureReady?.();
-  };
-
-  // Single-pass GPU upload strategy:
-  // - Cards with a thumbnail pre-fill a quiet neutral dark canvas locally (zero extra GPU upload)
-  //   and upload ONCE when the cached WebP decodes -> cuts total WebGL uploads by 50%!
-  // - Tight 32ms stagger ensures all 6 cards finish inside the motionless reading hold (<1.6s).
   let uploadTimer = 0;
   let staggerTimer = 0;
 
-  if (hasThumbnail && artCtx) {
-    artCtx.fillStyle = "#0c0c0e";
-    artCtx.fillRect(0, 0, artW, artH);
-    currentArtAspect = 21 / 9;
-  } else {
-    staggerTimer = window.setTimeout(paint, staggerIndex * 32);
+  if (!hasThumbnail) {
+    staggerTimer = window.setTimeout(paintProceduralFallback, staggerIndex * 22);
   }
 
   if (project.thumbnail && typeof window !== "undefined") {
     const img = new window.Image();
     img.crossOrigin = "anonymous";
     img.decoding = "async";
-    const commitLoadedImage = () => {
+
+    const commitNativeTexture = () => {
       if (disposed) return;
-      loadedImg = img;
-      uploadTimer = window.setTimeout(paint, staggerIndex * 32);
+      uploadTimer = window.setTimeout(() => {
+        if (disposed) return;
+        const imgW = img.naturalWidth || img.width;
+        const imgH = img.naturalHeight || img.height;
+        currentArtAspect = imgW / Math.max(1, imgH);
+
+        // Direct 1:1 native-resolution GPU texture (zero Canvas2D downscaling!)
+        const nativeTex = new THREE.Texture(img);
+        nativeTex.colorSpace = THREE.SRGBColorSpace;
+        nativeTex.anisotropy = effectiveAniso;
+        nativeTex.minFilter = THREE.LinearMipmapLinearFilter;
+        nativeTex.magFilter = THREE.LinearFilter;
+        nativeTex.generateMipmaps = true;
+        nativeTex.needsUpdate = true;
+
+        activeArtTexture.dispose();
+        activeArtTexture = nativeTex;
+
+        paintMeta(true);
+        onTextureReady?.();
+      }, staggerIndex * 22);
     };
+
     img.onload = () => {
       if (typeof img.decode === "function") {
-        img.decode().then(commitLoadedImage, commitLoadedImage);
+        img.decode().then(commitNativeTexture, commitNativeTexture);
       } else {
-        commitLoadedImage();
+        commitNativeTexture();
       }
     };
     img.onerror = () => {
-      if (!disposed) paint();
+      if (!disposed) paintProceduralFallback();
     };
     img.src = project.thumbnail;
   }
 
   return {
-    artTexture,
+    getArtTexture: () => activeArtTexture,
     metaTexture,
     getArtAspect: () => currentArtAspect,
     warmArtSnapshot,
     getArtSnapshot: () => {
       if (cachedBlobUrl) return cachedBlobUrl;
+      if (!artCanvas) return undefined;
       try {
-        return artCanvas.toDataURL("image/jpeg", 0.94);
+        return artCanvas.toDataURL("image/jpeg", 0.95);
       } catch {
         return undefined;
       }
@@ -249,36 +256,10 @@ export function createProjectRibbonTextures(
         URL.revokeObjectURL(cachedBlobUrl);
         cachedBlobUrl = undefined;
       }
-      artTexture.dispose();
+      activeArtTexture.dispose();
       metaTexture.dispose();
     },
   };
-}
-
-function drawThumbnailCover(
-  ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement
-) {
-  const imgW = img.naturalWidth || img.width;
-  const imgH = img.naturalHeight || img.height;
-  const imgAspect = imgW / Math.max(1, imgH);
-  const canvasAspect = POSTER_VIRTUAL_W / POSTER_VIRTUAL_H; // Exact 16:9
-
-  let sx = 0;
-  let sy = 0;
-  let sw = imgW;
-  let sh = imgH;
-
-  if (imgAspect > canvasAspect) {
-    sw = imgH * canvasAspect;
-    sx = (imgW - sw) * 0.5;
-  } else {
-    // Naturally trims 12.5% top/bottom bars on 4:3 YouTube fallbacks & keeps 16:9 images 100% full-frame!
-    sh = imgW / canvasAspect;
-    sy = (imgH - sh) * 0.5;
-  }
-
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, POSTER_VIRTUAL_W, POSTER_VIRTUAL_H);
 }
 
 function drawCornerMeta(
@@ -289,8 +270,6 @@ function drawCornerMeta(
 ) {
   ctx.save();
 
-  // Gentle bottom-only scrim so the minimalist title stays effortlessly legible
-  // over bright pastel, mist, or studio-gray covers without cluttering the artwork.
   if (hasCoverImage) {
     const botScrim = ctx.createLinearGradient(
       0,
@@ -314,11 +293,10 @@ function drawCornerMeta(
 
   if (hasCoverImage) {
     ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 12;
     ctx.shadowOffsetY = 2;
   }
 
-  // Slight editorial negative tracking using canvas letterSpacing when supported
   if ("letterSpacing" in ctx) {
     (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing =
       "-1.2px";
