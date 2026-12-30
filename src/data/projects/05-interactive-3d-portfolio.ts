@@ -7,8 +7,8 @@ export const interactive3dPortfolioProject: Project = {
   title: "Interactive 3D Web Portfolio",
   subtitle: SITE_DOMAIN,
   category: "Web & Systems",
-  statusBadge: "Live Production • Next.js 16 + WebGL",
-  role: "Creative Frontend & 3D Web Developer",
+  statusBadge: "Live · Next.js 16 + WebGL",
+  role: "Frontend & 3D Web Developer",
   timeline: "2026",
   techStack: [
     "Next.js 16",
@@ -21,12 +21,12 @@ export const interactive3dPortfolioProject: Project = {
     "TypeScript",
   ],
   summary:
-    "Personal interactive portfolio engineered to bridge real-time WebGL graphics with calm, museum-grade editorial navigation. Combines a zero-pop SVG liquid intro, a 6-panel 3D curved cylindrical showcase with pixel-exact view-space case-study expansion, and a modular static TypeScript architecture.",
+    "My personal 3D web portfolio built with Next.js 16, Three.js, and custom GLSL shaders. Features a 3 second kinetic dot-orbit intro, a curved 6 panel 3D showcase with floor reflections, live Light and Dark modes, and seamless card expansion into full case studies.",
   technicalHighlights: [
-    "Zero-Pop SVG Liquid Intro (LiquidIntro.tsx): Engineered a solid-black SVG gooey morph (continuous feGaussianBlur + feColorMatrix 12 / -4.2 interpolation) transitioning the full legal name into hakimarzuq, arcing per-letter into the navbar wordmark, and overlapping an expanding reveal wave into the 3D Hero.",
-    "3D Curved Ribbon & View-Space Handoff (OrbitRibbonScene.tsx & ribbonShaders.ts): Built an infinite 6-panel cylindrical WebGL carousel (exact 16:9 arc aspect) with custom GLSL shaders that flatten any clicked card directly into the camera view-space DOM Hero box (0px snap) with continuous 16:9 → 21:9 panoramic un-crop.",
-    "Modular Zero-Database Case-Study Engine (src/data/projects/): Separated every project into an isolated TypeScript module feeding statically generated /projects/[slug] pages, conditional media stages, interactive Code Architecture tabs, and a keyboard-accessible full-resolution Stills Lightbox.",
-    "60 FPS WebGL Lifecycle & Cached Media Proxies (ribbonTextures.ts & imageProxy.ts): Capped pixel ratio (dpr={[1, 1.5]}), locked immutable WebGL2 CanvasTexture dimensions with React 19 StrictMode-safe deferred disposal, added click-to-load YouTube facades, and routed external media through same-origin cached API proxies.",
+    "Built a 3 second kinetic dot-orbit intro using pure TypeScript, requestAnimationFrame, and GPU CSS transforms with custom spring bounce and zero external animation libraries.",
+    "Created a 6 panel curved WebGL showcase with custom GLSL shaders, mipmap blurred floor reflections, reactive ambient lighting, and pixel exact flattening into full case studies.",
+    "Added Light and Dark themes synced live to WebGL fog and subtle card rim lighting, plus an inline pre-paint script to avoid any flash on reload.",
+    "Structured each project as a standalone TypeScript module feeding static Next.js routes, cached image proxies, an interactive code viewer, and a keyboard lightbox.",
   ],
   visualMotif: "web3d",
   thumbnail: "/images/portfolio/00-cover-wide.webp",
@@ -35,117 +35,117 @@ export const interactive3dPortfolioProject: Project = {
     github: "https://github.com/hakimarzuq/hakimarzuq-portfolio",
   },
   pipelineIntro:
-    "From editorial monochrome typography and SVG liquid motion to custom GLSL shaders and static Next.js 16 architecture.",
+    "From minimal monochrome design and kinetic intro motion to custom GLSL shaders and static Next.js 16 routes.",
   pipeline: [
     {
       index: "01",
       stage: "Visual System",
       tool: "Tailwind CSS 4",
-      title: "Editorial Monochrome Foundation",
+      title: "Light & Dark Palette",
       detail:
-        "Defined the warm alabaster (#f6f6f4) and obsidian (#0a0a0b) gallery palette paired with Manrope and IBM Plex Mono.",
+        "Set up porcelain light (#f6f6f4) and obsidian dark (#0e0e11) themes paired with Manrope and IBM Plex Mono.",
     },
     {
       index: "02",
       stage: "Intro Motion",
-      tool: "SVG Filters · rAF",
-      title: "Zero-Pop Liquid Morph",
+      tool: "TypeScript · rAF",
+      title: "3s Kinetic Dot-Orbit",
       detail:
-        "Built a single-loop requestAnimationFrame SVG gooey pipeline morphing the legal name into the docked navbar wordmark without alpha popping.",
+        "Built a pure requestAnimationFrame intro popping letters into 10 orbiting dots, springing into hakimarzuq, and docking to the navbar.",
     },
     {
       index: "03",
       stage: "3D Scene",
       tool: "Three.js · R3F",
-      title: "Curved 6-Panel WebGL Ribbon",
+      title: "Curved 6 Panel Showcase",
       detail:
-        "Constructed a cylindrical 16:9 gallery ribbon with drag inertia, scroll-linked rotation, and responsive viewport scaling.",
+        "Built a cylindrical WebGL gallery with drag inertia, scroll rotation, clickable tick navigation, and floor reflections.",
     },
     {
       index: "04",
       stage: "Shaders",
       tool: "GLSL",
-      title: "View-Space Expand & 21:9 Un-Crop",
+      title: "Card Flatten & 21:9 Un-Crop",
       detail:
-        "Authored vertex and fragment shaders that flatten the selected 3D panel onto exact DOM Hero coordinates while un-cropping 21:9 artwork.",
+        "Wrote vertex and fragment shaders that flatten any clicked 3D card directly onto the case study hero banner.",
     },
     {
       index: "05",
       stage: "Architecture",
       tool: "Next.js 16 · TS",
-      title: "Modular Static Data Layer",
+      title: "Modular Project Data",
       detail:
-        "Organized each project into standalone typed files driving SSG routes, shared transitions, interactive code tabs, and a Lightbox gallery.",
+        "Split every project into its own typed file powering static routes, shared transitions, code tabs, and a stills lightbox.",
     },
     {
       index: "06",
       stage: "Performance",
       tool: "WebGL2 · Cache API",
-      title: "GPU Budget & Media Proxies",
+      title: "Native Textures & Pre-Warm",
       detail:
-        "Enforced immutable WebGL2 texture sizing, StrictMode-safe GPU disposal, click-to-load video facades, and 24-hour cached image proxies.",
+        "Uploaded native 2.3K GPU textures with 16x anisotropy, pre-warmed WebGL during the intro pause, and added cached media proxies.",
     },
   ],
   systems: [
     {
-      label: "Zero-Pop SVG Liquid Intro",
+      label: "Kinetic Dot-Orbit Intro",
       detail:
-        "Continuously interpolates stdDeviation and feColorMatrix (12 / -4.2) while clearing the filter by t = 0.62 to prevent thin-stroke erosion, with full prefers-reduced-motion bypass.",
+        "Runs on a single delta clamped requestAnimationFrame loop with custom spring bounce, tangential Bezier paths, and reduced motion support.",
     },
     {
-      label: "GLSL View-Space Card Expansion",
+      label: "GLSL Card Expansion",
       detail:
-        "Interpolates curved cylindrical vertices directly into camera view-space DOM Hero bounds (left: 0, top: 64px, 100vw × 76vh) for a 0px handoff and identical reverse collapse.",
+        "Flattens curved 3D vertices directly into the camera view-space rectangle of the case study hero for a zero jump handoff.",
     },
     {
-      label: "Panoramic 21:9 Texture Pipeline",
+      label: "Native 21:9 Textures & Reflection",
       detail:
-        "Backs each hero panel with an immutable 2240×960 WebGL2 CanvasTexture and computeCoverUv() so 16:9 curved cards un-crop smoothly into full-bleed ultrawide banners.",
+        "Uploads decoded cover images directly to GPU memory with 16x anisotropy, negative mipmap LOD sharpness, and single tap blurred floor reflections.",
     },
     {
-      label: "Same-Origin Cached Media Layer",
+      label: "Cached Media Proxy",
       detail:
-        "Shared fetchProxiedImage() route helper with ordered URL fallbacks, payload validation, and stale-while-revalidate CDN headers keeping /public fast and lightweight.",
+        "Serves external thumbnails and Google Drive stills from the same origin with fallback URLs, size checks, and CDN cache headers.",
     },
   ],
   codeIntro:
-    "Direct excerpts from the live GLSL shaders, SVG liquid intro engine, and Next.js cached media proxy powering this portfolio.",
+    "A few live GLSL shaders, intro spring math, and the Next.js media proxy running on this site.",
   screenshots: [
     {
       src: "/images/portfolio/01-hero-3d-carousel.webp",
       tag: "WEBGL · 3D HERO RIBBON",
       caption:
-        "Real-time 6-panel cylindrical WebGL ribbon carousel in Three.js & React Three Fiber with custom GLSL velocity arch deformation and drag/scroll inertia.",
+        "Curved 6 panel WebGL showcase built with Three.js, React Three Fiber, and custom GLSL shaders.",
     },
     {
       src: "/images/portfolio/02-selected-works-catalogue.webp",
-      tag: "UI · EDITORIAL CATALOGUE",
+      tag: "UI · SELECTED WORKS",
       caption:
-        "Selected Works index combining category filtering, hover-synced high-resolution preview plates, and generous editorial typography on warm alabaster.",
+        "Selected Works catalogue with category filters and hover synced preview images.",
     },
     {
       src: "/images/portfolio/03-profile-statement.webp",
-      tag: "DESIGN · PROFILE & BIO",
+      tag: "DESIGN · PROFILE",
       caption:
-        "Centered typographic statement and collapsible Craft Ledger pairing Manrope display headings with IBM Plex Mono technical metadata.",
+        "Profile intro and collapsible technical skills list pairing Manrope with IBM Plex Mono.",
     },
     {
       src: "/images/portfolio/04-case-study-hero.webp",
       tag: "TRANSITION · CASE STUDY",
       caption:
-        "Expanded full-bleed 21:9 Case Study view reached via pixel-exact GLSL view-space card flattening with unified sticky navbar and structured metadata.",
+        "Full width 21:9 case study banner expanded directly from the 3D card.",
     },
     {
       src: "/images/portfolio/05-code-architecture.webp",
       tag: "COMPONENT · CODE VIEWER",
       caption:
-        "Interactive Code Architecture tab module rendering real C#, HLSL, GLSL, and TypeScript excerpts on an obsidian surface with one-click copy.",
+        "Interactive Code Architecture tabs displaying C#, HLSL, GLSL, and TypeScript with one click copy.",
     },
     {
       src: "/images/portfolio/06-stills-gallery.webp",
       tag: "MEDIA · STILLS LIGHTBOX",
       caption:
-        "Three-column Production Stills grid backing every case study with lazy-loaded native assets, crisp mono captions, and a keyboard-navigable Lightbox.",
+        "Three column screenshot gallery with lazy loading and a keyboard lightbox.",
     },
   ],
   codeSnippets: [
@@ -155,7 +155,7 @@ export const interactive3dPortfolioProject: Project = {
       language: "GLSL · Vertex",
       filePath: "src/components/hero/ribbonShaders.ts",
       summary:
-        "Transforms each curved 3D cylinder vertex directly into the camera view-space rectangle of the DOM Hero banner as uExpand moves from 0 to 1.",
+        "Moves each curved cylinder vertex straight into the flat DOM hero rectangle as uExpand goes from 0 to 1.",
       code: `// Compute curved cylinder position directly in camera VIEW SPACE
 vec3 curvedView = (viewMatrix * modelMatrix * vec4(pos, 1.0)).xyz;
 
@@ -180,7 +180,7 @@ gl_Position = projectionMatrix * vec4(finalView, 1.0);`,
       language: "GLSL · Fragment",
       filePath: "src/components/hero/ribbonShaders.ts",
       summary:
-        "Continuously widens UV framing from the 16:9 curved card center to the full 21:9 Hero banner during expansion with zero stretching or side bars.",
+        "Widens UV framing smoothly from 16:9 on the curved card to full 21:9 on the case study banner without stretching.",
       code: `vec2 computeCoverUv(vec2 uv, float targetAspect, float texAspect) {
   vec2 outUv = uv;
   if (targetAspect > texAspect) {
@@ -200,33 +200,30 @@ if (isWideCover) {
 }`,
     },
     {
-      id: "svg-liquid-goo",
-      label: "Zero-Pop Gooey",
-      language: "TypeScript · SVG",
-      filePath: "src/components/intro/LiquidIntro.tsx",
+      id: "kinetic-spring-intro",
+      label: "Dot-Orbit Spring",
+      language: "TypeScript · Motion",
+      filePath: "src/components/intro/liquidIntroMetrics.ts",
       summary:
-        "Interpolates SVG Gaussian blur and alpha threshold matrix continuously from identity (1, 0) to gooey (12, -4.2) so strokes never snap or erode.",
-      code: `const setGoo = (p: number, stdDev: number, allowFilter: boolean) => {
-  const clampedP = clamp01(p);
-  const clampedBlur = Math.max(0, stdDev);
-  const alphaScale = 1 + clampedP * 11;
-  const alphaOffset = clampedP * -4.2;
+        "Drives the damped elastic letter bounce and smooth clockwise orbit rotation for the 3 second kinetic intro.",
+      code: `export function dampedSpring(t: number, frequency = 10.8, damping = 4.6): number {
+  const x = clamp01(t);
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const decay = Math.exp(-damping * x);
+  const raw = 1 - decay * Math.cos(frequency * x);
+  const tailBlend = x > 0.85 ? (x - 0.85) / 0.15 : 0;
+  return raw * (1 - tailBlend) + tailBlend;
+}
 
-  const blurStr = clampedBlur < 0.001 ? "0" : clampedBlur.toFixed(2);
-  const scaleStr = clampedP < 0.001 ? "1" : alphaScale.toFixed(2);
-  const offsetStr = clampedP < 0.001 ? "0" : alphaOffset.toFixed(2);
-  const nextKey = \`\${blurStr}|\${scaleStr}|\${offsetStr}\`;
-
-  if (nextKey !== lastGooKey) {
-    lastGooKey = nextKey;
-    blurRef.current?.setAttribute("stdDeviation", blurStr);
-    matrixRef.current?.setAttribute(
-      "values",
-      \`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 \${scaleStr} \${offsetStr}\`
-    );
-  }
-  setFilterAttached(allowFilter);
-};`,
+export function getOrbitAngle(elapsedMs: number): number {
+  const tSec = Math.max(0, (elapsedMs - T_POP_START) * 0.001);
+  return (
+    1.9 * tSec +
+    0.2 * (1 - Math.exp(-3.0 * tSec)) -
+    0.05 * Math.sin(Math.min(tSec, 1.8) * (Math.PI / 0.9))
+  );
+}`,
     },
     {
       id: "cached-media-proxy",
@@ -234,7 +231,7 @@ if (isWideCover) {
       language: "TypeScript · Next.js",
       filePath: "src/lib/imageProxy.ts",
       summary:
-        "Serves external thumbnails and Google Drive stills from the same origin with ordered candidate fallback, byte-size validation, and 7-day SWR caching.",
+        "Fetches external thumbnails and Google Drive stills from the same origin with fallback URLs and CDN caching.",
       code: `for (const url of candidates) {
   try {
     const upstream = await fetch(url, {

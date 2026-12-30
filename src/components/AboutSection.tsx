@@ -40,23 +40,23 @@ export function AboutSection() {
             className="mt-6 font-display text-[clamp(1.75rem,3.6vw,3.1rem)] font-normal leading-[1.2] tracking-[-0.03em] text-ink-secondary"
           >
             Hi, I&apos;m{" "}
-            <span className="font-semibold text-ink">{PROFILE.legalName}</span> —
+            <span className="font-semibold text-ink">{PROFILE.legalName}</span>,
             a <span className="font-semibold text-ink">Creative Developer</span>{" "}
-            specializing in{" "}
+            focused on{" "}
             <span className="font-semibold text-ink">3D game development</span>{" "}
-            with Unity, C#, &amp; Blender, and{" "}
+            with Unity, C#, and Blender, along with{" "}
             <span className="font-semibold text-ink">
-              interactive 3D web experiences
+              interactive 3D websites
             </span>{" "}
-            with Next.js &amp; Three.js.
+            using Next.js and Three.js.
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-[15px] font-normal leading-[1.78] text-ink-secondary">
-            Final-year {PROFILE.education.degree} student at{" "}
+            Final year {PROFILE.education.degree} student at{" "}
             <span className="font-medium text-ink">
               {PROFILE.education.institution}
             </span>{" "}
-            ({PROFILE.education.gpa}) — turning gameplay concepts, custom 3D
-            animations, and full-stack foundations into playable software.
+            ({PROFILE.education.gpa}). Turning game ideas, custom 3D animations,
+            and web builds into playable projects.
           </p>
         </motion.div>
 
@@ -153,7 +153,7 @@ export function AboutSection() {
                             key={item}
                             className="font-mono text-[12px] font-normal tracking-[0.01em] text-ink-secondary"
                           >
-                            — {item}
+                            · {item}
                           </li>
                         ))}
                       </ul>

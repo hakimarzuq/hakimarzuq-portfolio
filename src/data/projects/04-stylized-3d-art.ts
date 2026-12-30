@@ -4,72 +4,72 @@ export const stylized3dArtProject: Project = {
   slug: "3d-characters-game-assets",
   index: "04",
   title: "3D Characters & Game Assets",
-  subtitle: "Interactive WebGL Model Inspector & Topology Showcase",
+  subtitle: "Interactive 3D Model Viewer",
   category: "3D Art & Assets",
-  statusBadge: "Interactive 3D • .GLB Inspector",
+  statusBadge: "Interactive 3D · .GLB Viewer",
   role: "3D Modeler, Rigger & Technical Artist",
-  timeline: "2025 — 2026",
+  timeline: "2025 to 2026",
   techStack: ["Blender 5.2", "glTF / .GLB", "Three.js", "Mixamo", "Unity 6"],
   summary:
-    "An interactive real-time 3D inspection gallery featuring production characters and weapon assets pulled directly from my game projects — AetherBlade and Poly & Olly. Drag to orbit 360°, zoom into silhouettes, and toggle live Shaded, Hybrid, and Wireframe views directly in the browser.",
+    "A browser 3D viewer for the characters and weapons I made for AetherBlade and Poly & Olly. Drag to orbit 360°, zoom in, and switch between shaded, hybrid, and wireframe modes.",
   technicalHighlights: [
-    "Live Three.js WebGL Inspector: Lazy-loads lightweight .glb exports directly in the browser with smooth orbit damping, zoom, turntable rotation, and real-time Shaded / Hybrid / Wireframe topology inspection.",
-    "Production Character Rigging & Re-UV Pipeline (Blender 5.2): Prepared Aeron (65-bone rig), Poly, and Olly (61-bone Mixamo + braided hair & radial skirt rig) with clean deformation loops and baked cloth physics.",
-    "PBR Material Packing for Real-Time Engines: Converted Unity MetallicSmoothness channels into glTF-compliant Metallic/Roughness PBR maps alongside normal maps and emissive eye masks.",
-    "Modular Environment & Mechanics Assets: Authored low-poly papercraft prop and gameplay mechanics kits exported cleanly for Unity 6 URP.",
+    "Built a live Three.js WebGL viewer that lazy loads .glb files with smooth orbit damping, zoom, turntable rotation, and shaded or wireframe toggling.",
+    "Rigged Aeron (65 bone rig), Poly, and Olly (61 bone Mixamo rig with braided hair and skirt chains) in Blender 5.2 with clean topology and baked cloth physics.",
+    "Packed Unity MetallicSmoothness textures into glTF Metallic/Roughness PBR maps alongside normal maps and glowing eye masks.",
+    "Made modular low-poly papercraft props and puzzle mechanics kits ready for Unity 6 URP.",
   ],
   visualMotif: "diorama",
   thumbnail: "/images/3d-assets/00-cover-wide.webp",
   pipelineIntro:
-    "From Blender 5.2 asset prep and PBR channel packing to web-ready .glb exports inside an interactive Three.js viewer.",
+    "From Blender 5.2 rigging and PBR texture packing to lightweight .glb models inside a Three.js viewer.",
   pipeline: [
     {
       index: "01",
       stage: "Assets",
       tool: "Blender 5.2",
-      title: "Production Mesh Prep",
+      title: "Mesh Cleanup",
       detail:
-        "Pulled final character and weapon FBX meshes directly from AetherBlade and Poly & Olly with recentered world pivots.",
+        "Pulled final character and weapon meshes directly from AetherBlade and Poly & Olly with centered pivots.",
     },
     {
       index: "02",
       stage: "Rigging",
       tool: "Mixamo · FK Bake",
-      title: "Skeleton & Cloth Alignment",
+      title: "Skeleton & Cloth Rig",
       detail:
-        "Maintained clean humanoid skeletons plus secondary braid and radial skirt chains baked cleanly for Unity playback.",
+        "Kept clean humanoid skeletons plus secondary braid and skirt bone chains baked for Unity playback.",
     },
     {
       index: "03",
       stage: "Materials",
       tool: "PBR Packing",
-      title: "glTF Channel Conversion",
+      title: "glTF Texture Setup",
       detail:
-        "Converted Unity MetallicSmoothness maps into glTF Metallic/Roughness textures while keeping matte papercraft shading intact.",
+        "Converted Unity MetallicSmoothness maps into glTF Metallic/Roughness channels while keeping matte shading intact.",
     },
     {
       index: "04",
       stage: "Export",
       tool: "Blender glTF 2.0",
-      title: "Lightweight .GLB Packaging",
+      title: "Lightweight .GLB Files",
       detail:
-        "Exported Y-up binary .glb meshes with embedded textures and stripped animation tracks for instant browser loading.",
+        "Exported binary .glb meshes with embedded textures and stripped unused clips for fast web loading.",
     },
     {
       index: "05",
       stage: "Viewport",
       tool: "Three.js · WebGL",
-      title: "Interactive 360° Inspector",
+      title: "360° Browser Viewer",
       detail:
-        "Built an on-demand 3-point lit WebGL viewer with orbit damping, auto-normalized scale, and live triangle/vertex telemetry.",
+        "Built a 3 point lit WebGL viewer with orbit damping, auto scaling, and live triangle and vertex counts.",
     },
     {
       index: "06",
       stage: "Topology",
       tool: "Live Wireframe",
-      title: "Shaded & Wireframe Modes",
+      title: "Shaded & Wireframe Views",
       detail:
-        "Enabled zero-reload switching between PBR Shaded, Hybrid overlay, and clay-backed Wireframe topology passes.",
+        "Added instant switching between PBR shaded, hybrid overlay, and clay wireframe views without reloading.",
     },
   ],
   galleryAssets: [
@@ -80,22 +80,22 @@ export const stylized3dArtProject: Project = {
       sourceGame: "AetherBlade",
       modelUrl: "/models/aeron.glb",
       polycount: "5,903 faces",
-      rigStatus: "65-Bone Mixamo Rig (Unity 6)",
-      textureSpec: "PBR Albedo / Metallic-Roughness / Normal / Eye Mask",
+      rigStatus: "65 Bone Mixamo Rig (Unity 6)",
+      textureSpec: "PBR Albedo / Metallic & Roughness / Normal / Eye Mask",
       notes:
-        "Hovering dark-fantasy swordsman with emissive white eyes and floating angel halo ring, prepared for 30 FPS aerial combat and 360° torso spins.",
+        "Hovering swordsman with glowing eyes and a floating halo ring, built for 30 FPS aerial combat and 360° torso spins.",
     },
     {
       id: "void-steel-katana",
-      title: "Void-Steel Katana",
+      title: "Void Steel Katana",
       categoryLabel: "Hero Weapon Asset",
       sourceGame: "AetherBlade",
       modelUrl: "/models/void-steel-katana.glb",
       polycount: "1,324 faces",
       rigStatus: "Weapon & Tip Sockets (Static)",
-      textureSpec: "PBR Albedo / Metallic-Roughness / Normal",
+      textureSpec: "PBR Albedo / Metallic & Roughness / Normal",
       notes:
-        "Low-poly hero katana scaled to 1.0m reference length with socket markers powering real-time slash trails and ground-scrape sparks in Unity URP.",
+        "1.0m low-poly katana with blade sockets driving live slash trails and ground scrape sparks in Unity URP.",
     },
     {
       id: "poly",
@@ -107,7 +107,7 @@ export const stylized3dArtProject: Project = {
       rigStatus: "Mixamo Humanoid Rig",
       textureSpec: "Embedded Matte Papercraft Texture",
       notes:
-        "Navy cat-eared hoodie protagonist designed for instant silhouette readability during 3-state size shifting (0.33× / 1.0× / 1.5×).",
+        "Navy cat hoodie protagonist shaped for clear silhouette readability across 3 size states (0.33x, 1.0x, 1.5x).",
     },
     {
       id: "olly",
@@ -116,10 +116,10 @@ export const stylized3dArtProject: Project = {
       sourceGame: "Poly & Olly",
       modelUrl: "/models/olly.glb",
       polycount: "5,795 faces",
-      rigStatus: "61-Bone Mixamo + Braid & Skirt Rig",
-      textureSpec: "2048×2048 Cycles-Baked Matte Atlas",
+      rigStatus: "61 Bone Mixamo + Braid & Skirt Rig",
+      textureSpec: "2048x2048 Cycles Baked Matte Atlas",
       notes:
-        "Coral bear-eared hoodie protagonist with custom sculpted braided pigtails and skirt cloth physics baked cleanly to FK keyframes.",
+        "Coral bear hoodie protagonist with sculpted braided pigtails and skirt cloth physics baked to FK keyframes.",
     },
   ],
   screenshots: [
@@ -127,37 +127,37 @@ export const stylized3dArtProject: Project = {
       src: "/images/poly-and-olly/01-duo-studio-showcase.webp",
       tag: "BLENDER 5.2 · POLY & OLLY",
       caption:
-        "Studio comparison of Poly_Final and Olly_Final verifying scale harmony, matte papercraft shading, and contrasting silhouettes.",
+        "Poly and Olly side by side in Blender checking scale and matte papercraft shading.",
     },
     {
       src: "/images/poly-and-olly/04-olly-turnaround.webp",
       tag: "BLENDER 5.2 · TURNAROUND",
       caption:
-        "Five-angle turnaround sheet inspecting Olly's braid volume, scarf drape, and UV seam alignment from every direction.",
+        "Olly 360° turnaround sheet checking braid volume, scarf drape, and UV seams.",
     },
     {
       src: "/images/poly-and-olly/05-olly-cloth-bake.webp",
       tag: "BLENDER 5.2 · CLOTH BAKE",
       caption:
-        "Eight-frame cloth and hair simulation sequence baked cleanly into Olly's 61-bone FK rig for deterministic Unity playback.",
+        "Cloth and hair simulation frames baked cleanly into Olly's 61 bone FK rig.",
     },
     {
       src: "/images/aetherblade/06-blender-hover-rig.jpg",
       tag: "BLENDER 5.2 · HOVER RIG",
       caption:
-        "4×4 QA render sheet validating Aeron's centered hover idle, combat stances, and 8-way aerial locomotion clips at 30 FPS.",
+        "4x4 render sheet checking Aeron's hover idle, stances, and 8 way movement at 30 FPS.",
     },
     {
       src: "/images/aetherblade/07-blender-combat-sheet.jpg",
       tag: "BLENDER 5.2 · COMBAT ANIM",
       caption:
-        "5×5 Blender animation QA grid reviewing Slash_01, Slash_02, Slash_03_Finisher, and JumpSlam across multiple angles.",
+        "5x5 animation sheet reviewing Slash_01, Slash_02, Slash_03_Finisher, and JumpSlam.",
     },
     {
       src: "/images/poly-and-olly/12-blender-mechanics-kit.webp",
       tag: "BLENDER 5.2 · ASSET KIT",
       caption:
-        "Thirteen-piece modular desert mechanics kit authored in Blender 5.2 for Chapter 3 of Poly & Olly.",
+        "Modular desert mechanics kit built in Blender 5.2 for Chapter 3 of Poly & Olly.",
     },
   ],
   stillsHeading: "Blender QA & Asset Sheets",

@@ -4,19 +4,19 @@ export const fullstackSystemsProject: Project = {
   slug: "dentalink",
   index: "06",
   title: "Dentalink",
-  subtitle: "Dental Clinic Booking & Teleconsultation Mobile App",
+  subtitle: "Dental Clinic Booking App",
   category: "Web & Systems",
-  statusBadge: "Supporting Engineering Proof • Flutter + Laravel",
+  statusBadge: "Flutter · Laravel",
   role: "Mobile & Backend Developer",
-  timeline: "Academic & Applied Project",
+  timeline: "Academic Project",
   techStack: ["Flutter", "Dart", "Laravel", "PHP", "MySQL", "REST API"],
   summary:
-    "A cross-platform dental healthcare mobile app built with Flutter and Laravel, helping patients locate nearby clinics on an interactive map, schedule appointments, access consultations and prescriptions, and redeem Denta Point loyalty vouchers.",
+    "A mobile app for dental clinics built with Flutter and Laravel. Patients can find nearby clinics on an interactive map, book visits, read consultation notes and prescriptions, and redeem Denta Point vouchers.",
   technicalHighlights: [
-    "Patient Home Dashboard & Loyalty Flow (Flutter): Built a clean five-tab mobile interface featuring Denta Point balance tracking, voucher redemption, and quick access to Booking Klinik, Konsultasi, Denta AI, and Edukasi.",
-    "Clinic Locator & Booking Module: Implemented clinic search, filter controls, active/scheduled booking tabs, an interactive regional map view, and live clinic status cards showing distance and operating hours.",
-    "Patient Profile, History & Security: Structured dedicated views for consultation history, reviews, prescription records (Riwayat Resep), voucher management, and account password controls.",
-    "Laravel REST API & Relational MySQL Schema: Designed backend endpoints and normalized database tables connecting patient profiles, clinics, appointment schedules, and reward vouchers.",
+    "Built a 5 tab Flutter mobile app showing live Denta Point balances, voucher redemption, and shortcuts for Booking Klinik, Konsultasi, Denta AI, and Edukasi.",
+    "Added clinic search, filters, scheduled booking tabs, an interactive regional map, and clinic cards showing distance and opening hours.",
+    "Created patient profile screens covering consultation history, reviews, prescription records (Riwayat Resep), vouchers, and password settings.",
+    "Built Laravel REST API endpoints and MySQL tables connecting patients, clinics, appointment schedules, and reward vouchers.",
   ],
   visualMotif: "fullstack",
   thumbnail: "/images/dentalink/00-cover-wide.webp",
@@ -25,104 +25,104 @@ export const fullstackSystemsProject: Project = {
     github: "https://github.com/hakimarzuq",
   },
   pipelineIntro:
-    "From patient booking workflows and mobile UI architecture in Flutter to Laravel REST APIs and MySQL data modeling.",
+    "From patient booking flows and Flutter screens to Laravel REST APIs and MySQL tables.",
   pipeline: [
     {
       index: "01",
       stage: "Planning",
       tool: "Product Flow",
-      title: "Patient Journey Mapping",
+      title: "Patient User Flow",
       detail:
-        "Defined core flows across onboarding, clinic search, booking, consultation, prescriptions, and voucher rewards.",
+        "Mapped out sign in, clinic search, booking, consultation history, prescriptions, and voucher redemption.",
     },
     {
       index: "02",
       stage: "Database",
       tool: "MySQL",
-      title: "Relational Schema Design",
+      title: "Database Schema",
       detail:
-        "Modeled patients, clinics, schedules, consultations, prescriptions, and Denta Point voucher tables cleanly.",
+        "Designed tables for patients, clinics, schedules, consultations, prescriptions, and Denta Point vouchers.",
     },
     {
       index: "03",
       stage: "Backend",
       tool: "Laravel · PHP",
-      title: "REST API Integration",
+      title: "REST API",
       detail:
-        "Exposed structured JSON endpoints for authentication, clinic listings, bookings, and user history records.",
+        "Built JSON endpoints for authentication, clinic listings, appointment bookings, and patient history.",
     },
     {
       index: "04",
       stage: "Frontend",
       tool: "Flutter · Dart",
-      title: "Cross-Platform Mobile UI",
+      title: "Mobile Interface",
       detail:
-        "Built responsive home, map booking, and profile screens anchored by a consistent five-tab bottom navigation bar.",
+        "Built responsive home, booking map, and profile screens linked by a 5 tab bottom bar.",
     },
     {
       index: "05",
       stage: "Location",
       tool: "Map View",
-      title: "Interactive Clinic Locator",
+      title: "Clinic Map Locator",
       detail:
-        "Paired map pins with searchable clinic cards displaying distance, operating hours, and real-time open/closed status.",
+        "Combined map pins with searchable clinic cards showing distance, hours, and open or closed status.",
     },
     {
       index: "06",
       stage: "Loyalty",
       tool: "Vouchers & Account",
-      title: "Rewards & History Views",
+      title: "Rewards & History",
       detail:
-        "Connected Denta Point redemption, consultation/prescription history logs, and password management flows.",
+        "Wired up Denta Point vouchers, consultation and prescription logs, and password updates.",
     },
   ],
   systems: [
     {
-      label: "Home & Quick Actions",
+      label: "Home & Shortcuts",
       detail:
-        "Dashboard greeting card displaying live Denta Point balance, voucher exchange trigger, and one-tap navigation to Booking Klinik, Konsultasi, Denta AI, and Edukasi.",
+        "Shows live Denta Point balance, quick voucher exchange, and direct shortcuts to Booking Klinik, Konsultasi, Denta AI, and Edukasi.",
     },
     {
-      label: "Map-Based Clinic Booking",
+      label: "Map Clinic Booking",
       detail:
-        "Segmented booking flow (Buat Jadwal Booking / Booking Terjadwal) with keyword search, filters, interactive map pins, and clinic availability cards.",
+        "Switch between new and scheduled bookings with search, filters, map pins, and live clinic status cards.",
     },
     {
-      label: "Activity & Prescription Logs",
+      label: "History & Prescriptions",
       detail:
-        "Centralized patient archive grouping consultation history, review records (Rekaman Ulasan), and prescription records (Riwayat Resep).",
+        "Keeps consultation history, clinic reviews (Rekaman Ulasan), and prescription records (Riwayat Resep) in one place.",
     },
     {
-      label: "Denta Point & Security",
+      label: "Vouchers & Account",
       detail:
-        "Reward module covering owned vouchers and voucher purchasing alongside standard password update and authenticated logout flows.",
+        "Manage owned vouchers, exchange points, update passwords, and sign out safely.",
     },
   ],
   stillsHeading: "Mobile Interface Stills",
   screenshots: [
     {
       src: "/images/dentalink/01-home-dashboard.jpg",
-      tag: "FLUTTER · HOME DASHBOARD",
+      tag: "FLUTTER · HOME SCREEN",
       fit: "contain",
       bgColor: "#edf1f7",
       caption:
-        "Dentalink Home screen featuring the Graha Dental App header, Denta Point loyalty card, voucher exchange button, and quick-action tiles for Booking Klinik, Konsultasi, Denta AI, and Edukasi.",
+        "Home screen with Denta Point balance, voucher button, and shortcuts to booking, consultation, Denta AI, and education.",
     },
     {
       src: "/images/dentalink/02-clinic-booking-map.jpg",
-      tag: "FLUTTER · BOOKING & MAP",
+      tag: "FLUTTER · BOOKING MAP",
       fit: "contain",
       bgColor: "#edf1f7",
       caption:
-        "Clinic Booking screen combining search/filter controls, segmented schedule tabs, an interactive regional map view with pin markers, and clinic status cards with distance and hours.",
+        "Clinic booking view with search filters, map pins, and clinic cards showing distance and opening hours.",
     },
     {
       src: "/images/dentalink/03-patient-profile.jpg",
-      tag: "FLUTTER · PROFILE & HISTORY",
+      tag: "FLUTTER · PROFILE",
       fit: "contain",
       bgColor: "#edf1f7",
       caption:
-        "Patient Profile hub organizing consultation history, reviews, prescription records (Riwayat Resep), owned/purchasable vouchers, and account security actions.",
+        "Patient profile hub for consultation history, reviews, prescriptions, vouchers, and password settings.",
     },
   ],
 };

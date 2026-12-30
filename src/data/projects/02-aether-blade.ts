@@ -4,10 +4,10 @@ export const aetherBladeProject: Project = {
   slug: "aether-blade",
   index: "02",
   title: "AetherBlade",
-  subtitle: "Third-Person Action Combat & Technical Art Showcase",
+  subtitle: "3D Action Combat Prototype",
   category: "Games",
-  statusBadge: "Unity 6 URP • WebGL Vertical Slice",
-  role: "Solo Developer — Gameplay, 3D Pipeline & Shaders",
+  statusBadge: "Unity 6 URP · WebGL",
+  role: "Solo Developer (Gameplay, 3D & Shaders)",
   timeline: "2026",
   techStack: [
     "Unity 6",
@@ -19,12 +19,12 @@ export const aetherBladeProject: Project = {
     "WebGL",
   ],
   summary:
-    "A vertical-slice third-person action combat prototype starring Aeron, a dark-fantasy swordsman hovering above a stone courtyard. Built with Unity 6 URP and Blender 5.2, featuring Always-Hover aerial locomotion, a 3-hit melee combo with auto-lock magnetism, custom HLSL slash VFX, 6-layer hitstop feel, and event-driven combat audio.",
+    "A third person action combat prototype starring Aeron, a hovering swordsman in a stone courtyard. Made in Unity 6 URP and Blender 5.2 with hover movement, a 3 hit combo with soft auto lock, custom HLSL slash VFX, heavy hitstop feel, and layered combat audio.",
   technicalHighlights: [
-    "Always-Hover Locomotion & Animator: Engineered a deterministic LocomotionSolver driving a nested 1D→2D BlendTree (9 hover clips + SprintToBrake, 16–20 cm clearance) with zero vertical drift.",
-    "3-Hit Combat, Auto-Lock & Hitstop: Built CombatComboSolver, soft auto-lock scoring (CombatTargetSelector) with anti-overshoot lunge clamp, and unscaled global hitstop (Time.timeScale = 0.035 for 75 / 92 / 135 ms).",
-    "Blender 5.2 Animation & PBR Pipeline: Re-UV'd and textured Aeron (5,903 faces, 65-bone rig) and the Void-Steel katana (1,324 faces), authored/retargeted 30 FPS hover & combat clips with 360° hip spin tracking, and audited FBX scale via custom Unity Editor builders.",
-    "Custom URP HLSL VFX & Event Audio: Wrote AeronSlashArc, AeronStylizedSmoke, and AeronShadowRibbon shaders (zero-GC MaterialPropertyBlock), a dynamic socket blade trail, layered Slice+Blaze SFX, and 2-layer courtyard ambience.",
+    "Built hover movement with a 1D to 2D BlendTree (9 hover clips plus SprintToBrake) keeping Aeron floating 16 to 20 cm above the ground with zero drift.",
+    "Made a 3 hit melee combo with input buffering, soft target magnetism, lunge distance clamping, and timed hitstop (75, 92, and 135 ms).",
+    "Re-UV'd and textured Aeron (5,903 faces, 65 bone rig) and the Void Steel katana (1,324 faces) in Blender 5.2, plus animated 30 FPS hover and slash clips with 360° hip tracking.",
+    "Wrote custom URP HLSL slash, smoke, and shadow ribbon shaders alongside a live blade trail and layered sword SFX.",
   ],
   visualMotif: "combat",
   thumbnail: "/images/aetherblade/00-cover-wide.webp",
@@ -34,39 +34,39 @@ export const aetherBladeProject: Project = {
     github: "https://github.com/hakimarzuq/aether-blade",
   },
   pipelineIntro:
-    "From Blender 5.2 rigging and calligraphic VFX to Unity 6 URP combat solvers and WebGL build.",
+    "From Blender 5.2 rigging and slash VFX to Unity 6 combat scripts and a playable WebGL build.",
   pipeline: [
     {
       index: "01",
       stage: "Assets",
       tool: "Blender 5.2",
-      title: "PBR Character & Weapon Setup",
+      title: "Character & Katana Prep",
       detail:
-        "Re-UV'd and textured Aeron (65-bone rig) and the Void-Steel katana with weapon and tip sockets.",
+        "Re-UV'd and textured Aeron (65 bone rig) and the Void Steel katana with blade and tip sockets.",
     },
     {
       index: "02",
       stage: "Animation",
       tool: "Blender 5.2",
-      title: "Hover & Combat Animations",
+      title: "Hover & Slash Clips",
       detail:
-        "Authored 30 FPS low-hover locomotion and 3-hit slash loops with full 360° hip tracking.",
+        "Animated 30 FPS hover movement and 3 hit slash combos with full 360° hip spin tracking.",
     },
     {
       index: "03",
       stage: "VFX",
       tool: "Blender EEVEE",
-      title: "Calligraphic Slash VFX",
+      title: "Calligraphic Slash Arcs",
       detail:
-        "Created 1024×1024 dry-brush masks and exported clean static arc meshes into Unity.",
+        "Painted 1024x1024 dry brush masks and exported clean arc meshes for Unity.",
     },
     {
       index: "04",
-      stage: "Architecture",
+      stage: "Code",
       tool: "C# · NUnit",
-      title: "Decoupled Combat Solvers",
+      title: "Combat & Movement Solvers",
       detail:
-        "Separated LocomotionSolver, CombatComboSolver, and CombatTargetSelector with EditMode unit tests.",
+        "Split movement, combo timing, and target selection into separate C# solvers covered by EditMode tests.",
     },
     {
       index: "05",
@@ -74,37 +74,37 @@ export const aetherBladeProject: Project = {
       tool: "Unity 6 URP",
       title: "HLSL Shaders & Hit Feel",
       detail:
-        "Paired custom slash shaders and blade trails with micro-hitstop, hit-flash, and camera kick.",
+        "Combined custom slash shaders and blade trails with hitstop, hit flash, and camera kick.",
     },
     {
       index: "06",
       stage: "Release",
       tool: "Audio & WebGL",
-      title: "Layered SFX, UI & Build",
+      title: "SFX, Menus & WebGL Build",
       detail:
-        "Added event-driven combat SFX, wind ambience, gothic menus, and WebGL Forward build tooling.",
+        "Added layered combat SFX, wind ambience, gothic UI menus, and WebGL build setup for itch.io.",
     },
   ],
   systems: [
     {
-      label: "Always-Hover Locomotion",
+      label: "Hover Movement",
       detail:
-        "Deterministic LocomotionSolver with 8-way WASD hover glide, Shift aerial sprint, banking lean, and SprintToBrake transitions.",
+        "8 way WASD hover glide, Shift sprint, directional lean, and smooth SprintToBrake transitions.",
     },
     {
-      label: "3-Hit Combo & Auto-Lock",
+      label: "3 Hit Combo & Auto Lock",
       detail:
-        "Input-buffered melee combo driven by ScriptableObject moves (AttackMoveSO), move-cancel windows, and anti-overshoot lunge clamping.",
+        "Input buffered melee combo using ScriptableObject moves, cancel windows, and clamped lunges so attacks never overshoot.",
     },
     {
-      label: "6-Layer Heavy Hit Feel",
+      label: "Heavy Hit Feel",
       detail:
-        "Global micro-hitstop (0.035x), phase speed-ramping (1.55–1.68x), camera kick/trauma/FOV punch, dummy knockback, emissive flash, and unscaled SFX.",
+        "Combines micro hitstop, animation speed ramps, camera kick and FOV punch, knockback, bright hit flash, and unscaled SFX.",
     },
     {
-      label: "Event-Driven Audio & UI",
+      label: "Combat Audio & UI",
       detail:
-        "Zero-Update Slice+Blaze combat SFX, dynamic metallic sword-scrape loop, 2-layer wind ambience, and WebGL-safe Pause/Options/Exit menus.",
+        "Layered slice and blaze SFX, dynamic sword ground scrape sound, courtyard wind ambience, and WebGL friendly pause menus.",
     },
   ],
   screenshots: [
@@ -112,55 +112,55 @@ export const aetherBladeProject: Project = {
       src: "/images/aetherblade/01-main-menu.webp",
       tag: "UNITY 6 · MAIN MENU",
       caption:
-        "Gothic live 3D Main Menu with volumetric vertical light shafts, flanking filigree flourishes, and WebGL-safe exit flow.",
+        "Live 3D gothic main menu with vertical light shafts and WebGL safe menu flow.",
     },
     {
       src: "/images/aetherblade/02-hover-sword-drag.webp",
       tag: "UNITY 6 · LOCOMOTION",
       caption:
-        "Always-Hover stance with glowing eyes, halo, dark aura, and real-time sword ground-scrape sparks along the courtyard grid.",
+        "Hover stance with glowing eyes, halo ring, and live sword scrape sparks on the courtyard floor.",
     },
     {
       src: "/images/aetherblade/03-combat-slash-impact.webp",
       tag: "UNITY 6 · COMBAT VFX",
       caption:
-        "Void-Crimson calligraphic slash arcs intersecting the training dummy during its blinding white HDR impact flash.",
+        "Crimson calligraphic slash arcs hitting the training dummy during its white HDR impact flash.",
     },
     {
       src: "/images/aetherblade/04-combat-wide-sweep.webp",
       tag: "UNITY 6 · HLSL SHADER",
       caption:
-        "Wide sweeping crimson-white razor arc driven by custom URP HLSL UV sweep erosion and trailing ink smoke.",
+        "Wide sweeping slash arc powered by a custom URP HLSL erosion shader and ink smoke.",
     },
     {
       src: "/images/aetherblade/05-combat-finisher.webp",
       tag: "UNITY 6 · FINISHER",
       caption:
-        "Combo finisher cleave combining dual Void-Crimson arcs, impact glow, and hitstop-resilient bass SFX.",
+        "Combo finisher cleave with dual crimson arcs and heavy bass impact audio.",
     },
     {
       src: "/images/aetherblade/06-blender-hover-rig.jpg",
       tag: "BLENDER 5.2 · HOVER RIG",
       caption:
-        "4×4 QA grid validating centered zero-tilt hover idle, combat stances, and 8-way aerial Walk/Run clips at 30 FPS.",
+        "4x4 Blender check sheet for Aeron's hover idle, stances, and 8 way movement at 30 FPS.",
     },
     {
       src: "/images/aetherblade/07-blender-combat-sheet.jpg",
       tag: "BLENDER 5.2 · COMBAT ANIM",
       caption:
-        "5×5 Blender animation sheet covering Slash_01, Slash_02, Slash_03_Finisher, and JumpSlam across Front, Side, and 3/4 views.",
+        "5x5 Blender animation sheet covering Slash_01, Slash_02, Slash_03_Finisher, and JumpSlam.",
     },
     {
       src: "/images/aetherblade/08-blender-360-spin.jpg",
       tag: "BLENDER 5.2 · 360° SPIN",
       caption:
-        "4×6 Blender QA sequence verifying unclamped 360° hip/leg spin tracking with ±14° inertia lag during aerial slashes.",
+        "Blender sequence checking 360° hip and leg spin tracking during aerial slashes.",
     },
     {
       src: "/images/aetherblade/09-blender-vfx-lookdev.webp",
       tag: "BLENDER 5.2 · VFX LOOKDEV",
       caption:
-        "4-panel Blender EEVEE lookdev sheet for the Void-Crimson slash VFX before clean mesh export (spikes/debris stripped in final Unity prefabs).",
+        "Blender EEVEE lookdev sheet for the crimson slash VFX before exporting clean meshes to Unity.",
     },
   ],
 };

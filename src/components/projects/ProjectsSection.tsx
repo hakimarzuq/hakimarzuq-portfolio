@@ -129,7 +129,7 @@ export function ProjectsSection({
                 <div className="flex items-start justify-between gap-4 border-t border-hairline pt-3.5">
                   <div className="space-y-1">
                     <p className="font-mono text-[11px] font-normal tracking-[0.08em] text-ink-muted">
-                      PLATE {previewProject.index} ·{" "}
+                      {previewProject.index} ·{" "}
                       {previewProject.timeline.toUpperCase()}
                     </p>
                     <p className="text-[13px] font-normal leading-relaxed text-ink-secondary">
@@ -185,9 +185,6 @@ export function ProjectsSection({
                         </span>
                         <span className="mt-1.5 block text-[13px] font-normal text-ink-muted">
                           {project.subtitle}
-                          {project.isSupportingProof
-                            ? " — Supporting Proof"
-                            : ""}
                         </span>
                       </div>
                     </div>
